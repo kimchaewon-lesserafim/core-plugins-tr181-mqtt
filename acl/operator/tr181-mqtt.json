@@ -1,0 +1,10 @@
+{
+    "Device.MQTT.Client.*.Password": {
+        "Order": 100,
+        "Param": "-w--"
+    },
+    "MQTT.Client.*.Password": {
+        "Order": 100,
+        "Param": "-w--"
+    }
+}

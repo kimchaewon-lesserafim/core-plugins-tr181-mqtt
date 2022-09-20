@@ -1,0 +1,431 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+
+## Release v2.7.1 - 2022-09-20(11:52:37 +0000)
+
+### Other
+
+- Disable opensource CI
+- Use sah-lib-mosquitto-dev in debian package dependencies
+
+## Release v2.7.0 - 2022-09-15(12:53:27 +0000)
+
+### Other
+
+- [BART] Create ambiorix bart module
+
+## Release v2.6.0 - 2022-09-09(15:25:57 +0000)
+
+### Other
+
+- [USP] Open source tr181-mqtt
+- [BART] Create ambiorix bart module
+
+## Release v2.5.3 - 2022-07-20(08:39:07 +0000)
+
+### Fixes
+
+- Certificate and config to connect to FUT backend
+
+## Release v2.5.2 - 2022-07-18(07:39:19 +0000)
+
+### Other
+
+- [KPN][ROB] CPU increased has been observed
+
+## Release v2.5.1 - 2022-07-05(07:28:08 +0000)
+
+### Fixes
+
+- [MQTT] TLS parameters should be persistent
+
+## Release v2.5.0 - 2022-06-20(15:08:36 +0000)
+
+### Other
+
+- Support TLS for MQTT.Client instance used for USP
+
+## Release v2.4.7 - 2022-06-09(08:10:42 +0000)
+
+### Other
+
+- [amx][MQTT][Client] The MQTT client must support a (tr181) retransmission scheme
+
+## Release v2.4.6 - 2022-05-19(12:47:00 +0000)
+
+### Fixes
+
+- [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected
+
+## Release v2.4.5 - 2022-05-05(12:55:55 +0000)
+
+### Fixes
+
+- [MQTT] Topic must be writable after creation
+
+## Release v2.4.4 - 2022-04-29(14:40:33 +0000)
+
+### Fixes
+
+- [MQTT] Clients connecting with the same ID cause conflicts
+
+## Release v2.4.3 - 2022-04-21(08:04:17 +0000)
+
+### Fixes
+
+- [AMX] Hidden parameter cannot be saved correctly
+
+## Release v2.4.2 - 2022-04-15(06:36:14 +0000)
+
+### Fixes
+
+- amxp timer works with miliseconds
+
+## Release v2.4.1 - 2022-04-13(09:46:33 +0000)
+
+### Fixes
+
+- [Buildsystem] Pipes are stripped from odl files when they are installed [fix]
+
+## Release v2.4.0 - 2022-04-12(16:16:16 +0000)
+
+### New
+
+- [amx][MQTT][Client] The MQTT client must support a (tr181) retransmission scheme
+
+## Release v2.3.9 - 2022-03-28(09:11:08 +0000)
+
+### Changes
+
+- [USP] Re-enable data model persistency in uspagent and tr181-mqtt
+
+## Release v2.3.8 - 2022-03-24(14:20:56 +0000)
+
+### Fixes
+
+- [MQTT] Legacy code needs to be removed
+
+## Release v2.3.7 - 2022-03-24(10:45:52 +0000)
+
+### Changes
+
+- [GetDebugInformation] Add data model debuginfo in component services
+
+## Release v2.3.6 - 2022-03-21(12:52:41 +0000)
+
+### Fixes
+
+- Set KeepAliveTime to 0 by default [revert]
+
+## Release v2.3.5 - 2022-03-18(10:05:30 +0000)
+
+### Fixes
+
+- Doc generation for tr181-mqtt component (amx)
+
+## Release v2.3.4 - 2022-03-14(14:20:54 +0000)
+
+### Fixes
+
+- Set KeepAliveTime to 0 by default
+
+## Release v2.3.3 - 2022-02-25(11:47:17 +0000)
+
+### Other
+
+- Enable core dumps by default
+- [USPAgent] The USP Agent must be opensourced to gitlab.com/soft.at.home
+
+## Release v2.3.2 - 2022-01-28(14:20:40 +0000)
+
+### Fixes
+
+- [IMTP] Need to reread large IMTP messages
+
+## Release v2.3.1 - 2022-01-06(08:31:10 +0000)
+
+### Fixes
+
+- [MQTT] Properties should only be added for MQTT 5.0
+
+## Release v2.3.0 - 2022-01-04(16:35:10 +0000)
+
+### New
+
+- tr181-mqtt has trouble connecting due to DNS issue at boot
+
+## Release v2.2.6 - 2021-12-17(13:13:39 +0000)
+
+### Fixes
+
+- [MQTT] tr181-mqtt should not try to extract msg id from TLV
+
+## Release v2.2.5 - 2021-12-13(11:58:03 +0000)
+
+### Changes
+
+- [USP] Agent must publish responses on controller's reply-to topic
+
+## Release v2.2.4 - 2021-10-11(14:51:24 +0000)
+
+### Fixes
+
+- Segmentation fault when disconnecting client
+
+## Release v2.2.3 - 2021-10-08(11:59:49 +0000)
+
+### Fixes
+
+- [ACL] Add default ACL configuration per services
+- [USP] MQTT clients should send ping messages to stay connected
+
+### Other
+
+- Add example ACL files
+
+## Release v2.2.2 - 2021-09-16(07:19:05 +0000)
+
+### Fixes
+
+- Issue #27: Remove references to libmosquitto_poc from README
+- [USP] The USP Agent and MQTT client should have the USP backend as run time dependency
+
+## Release v2.2.1 - 2021-09-09(12:05:38 +0000)
+
+### Fixes
+
+- [AMX] Debian packages for ambiorix plugins should create symlinks to amxrt
+
+## Release v2.2.0 - 2021-08-31(06:09:52 +0000)
+
+### New
+
+- Extend logging for MQTT properties
+
+## Release v2.1.3 - 2021-08-27(06:33:34 +0000)
+
+### Fixes
+
+- tr181-mqtt should use tagged version of libmosquitto
+
+## Release v2.1.2 - 2021-08-25(13:19:45 +0000)
+
+### Fixes
+
+- Remove socket fd from event loop before disconnecting the client
+
+## Release v2.1.1 - 2021-08-24(12:03:18 +0000)
+
+### Other
+
+- USP components should have debian packages
+
+## Release v2.1.0 - 2021-08-23(15:12:40 +0000)
+
+### New
+
+- [USP][CDROUTER] USP Agent should provide a reply-to topic in MQTT messages
+
+## Release v2.0.1 - 2021-08-20(09:52:44 +0000)
+
+### Fixes
+
+- Missing linker flag for libamxj
+
+## Release v2.0.0 - 2021-08-19(06:49:24 +0000)
+
+### Breaking
+
+- Use internal mosquitto library
+
+## Release v1.4.0 - 2021-07-19(13:39:05 +0000)
+
+### New
+
+- [USP][CDROUTER] USP MQTT Publish messages includes invalid Content Type property (empty)
+
+## Release v1.3.2 - 2021-07-12(12:22:51 +0000)
+
+- [tr181 plugins][makefile] Dangerous clean target for all tr181 components
+
+## Release v1.3.0 - 2021-05-04(07:06:49 +0000)
+
+### New
+
+- The MQTT client datamodel must be extended with user property support 
+
+## Release 1.2.2 - 2021-04-27(15:37:19 +0000)
+
+### Added
+
+- Implement the Device.MQTT.Client.{i}.ForceReconnect() function
+
+### Changed
+
+- Removes debug prints
+
+### Fixed
+
+- Close connections on exit
+
+## Release 1.2.1 - 2021-04-13(09:07:07 +0000)
+
+### Changed
+
+-  MQTT Client settings must be boot persistent [change]
+
+### Fixed
+
+- Built-in data model RPC methods can conflict with domain specific RPCs [fix]
+
+## Release 1.2.0 - 2021-04-12(18:58:59 +0200)
+
+### Added
+
+- Add README.md
+
+### Changed
+
+- The tr181-mqtt must be startable with or without eventing enabled during load [fix]
+- CreateListenSocket should fail if there already is an active connection
+
+## Release 1.1.2 - 2021-03-17(10:02:37 +0000)
+
+### Changed
+
+- Allow incoming TLVs without message ID
+
+## Release 1.1.1 - 2021-03-12(14:51:07 +0000)
+
+### Changed
+
+- Let amxrt dynamically load backends from /usr/bin/mods/amxb/ if they are available
+
+## Release 1.1.0 - 2021-03-09(14:51:09 +0000)
+
+### Added
+
+- Add object-defined method to create a backend listen socket
+
+### Changed
+
+- Explicitly load backends until amxrt finds USP backend automatically
+- Migrate to new licenses format (baf)
+- Entry point reasons that are not handled should not cause a failure
+- Set 'super: False' for build order config option
+
+## Release 1.0.10 - 2021-02-08(12:50:31 +0100)
+
+## Changed
+
+- Issue IOT-788 [LCM] mqtt client publish segfault
+
+## Release 1.0.9 - 2021-02-04(09:50:31 +0100)
+
+### Changed
+
+- Update startup command
+
+## Release 1.0.8 - 2021-01-26(09:53:36 +0000)
+
+### Changed
+
+- Use tagged version of `libmosquitto_poc`
+
+## Release 1.0.7 - 2021-01-20(09:22:02 +0000)
+
+### Changed
+
+- Update install location
+
+## Release 1.0.6 - 2021-01-18(12:47:07 +0000)
+
+### Changed
+
+- Rename repository `libusp_com` to `libimtp`
+
+## Release 1.0.5 - 2021-01-14(09:37:37 +0000)
+
+### Added
+
+- Add test for incoming message on unix domain socket message
+
+### Changed
+
+- Allocate an extra byte for the topic string to take the null-termination into account
+- Make sure all memory is cleared in `test_receive_and_send_event`
+- Create symbolic link to amxrt on installation
+- Update pipeline variables
+- Add baf
+
+## Release 1.0.4 - 2020-12-09(07:34:00 +0000)
+
+### Added
+
+- [LCM] extend mqtt client functionality for low-level API client
+
+## Release 1.0.3 - 2020-11-10(10:03:33 +0000)
+
+### Fixed
+
+- Take tlv offsets into account
+
+## Release 1.0.2 - 2020-11-02(07:33:36 +0000)
+
+### Added
+
+- Feature TLS authentication using certificates
+
+## Release 1.0.1 - 2020-10-29(15:19:42 +0000)
+
+### Changed
+
+- Update odl files with latest amxrt implementations
+
+## Release 1.0.0 - 2020-10-27(19:36:40 +0100)
+
+### Added
+
+- Communication with the USP agent is implemented by sending TLVs over unix domain sockets. This is implemented in the imtp (libusp_com).
+- The g++ build job is added and compilation is successful.
+- Logging with sahtrace has been added. The mod_sahtrace module is used to configure logging through the odl.
+- Default data model parameters have been added to the odl
+- Support for user properties in the CONNACK has been added.
+
+### Changed
+
+- Makefiles have been updated to represent more generic install locations and component naming.
+- The new codestyle has been implemented.
+- Data model access to the USP agent's data model has been removed. Only the USP agent is allowed to request data model information from the MQTT client, not the other way around.
+
+## Release 0.0.3 - 2020-08-21(19:42:27 +0000)
+
+### Changed
+
+- Updates code for API change
+
+## Release 0.0.2 - 2020-08-20(15:50:37 +0000)
+
+### Changed
+
+- Re-organized install target - this to support multiple start-up options
+- Moves dummy backend for testing to common dir
+- Re-organize event testing
+
+### Fixed
+
+- Updates expression builder, do not use search_path function if path is not a search_path
+- Fixes TOC of README.md
+
+## Release 0.0.1 - 2020-08-16(15:00:08 +0000)
+
+### New
+
+- Initial version - see README.md

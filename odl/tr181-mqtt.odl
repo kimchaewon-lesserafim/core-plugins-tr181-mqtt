@@ -1,0 +1,32 @@
+%config {
+    // Application name
+    name = "tr181-mqtt";
+
+    storage-path = "${rw_data_path}/${name}/";
+    storage-type = "odl";
+    
+    // main files
+    defaults_dir = "${cfg-dir}/${name}/defaults/";
+
+    // Other options
+    sahtrace = {
+        type = "syslog",
+        level = 200
+    };
+    trace-zones = {"mqtt_client" = 200, "imtp" = 200};
+}
+
+import "${name}.so" as "${name}";
+
+#include "mod_sahtrace.odl";
+include "${name}_definition.odl";
+include "${name}-storage-odl.odl";
+
+%define {
+    entry-point tr181-mqtt.mqtt_main;
+}
+
+%populate {
+    //on event "*" call print_event;
+}
+

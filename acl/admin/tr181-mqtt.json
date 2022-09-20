@@ -1,0 +1,17 @@
+{
+    "Device.MQTT.": {
+        "Order": 1,
+        "Param": "rwxn",
+        "Obj": "rwxn",
+        "InstantiatedObj": "rwxn",
+        "CommandEvent": "rwxn"
+    },
+    "Device.MQTT.Client.*.Password": {
+        "Order": 100,
+        "Param": "-w--"
+    },
+    "MQTT.Client.*.Password": {
+        "Order": 100,
+        "Param": "-w--"
+    }
+}

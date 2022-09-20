@@ -1,0 +1,221 @@
+tr181-mqtt (2.7.1) unstable; urgency=medium
+
+  * Disable opensource CI
+  * Use sah-lib-mosquitto-dev in debian package dependencies
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 20 Sep 2022 11:52:38 +0000
+
+tr181-mqtt (2.7.0) unstable; urgency=medium
+
+  * [BART] Create ambiorix bart module
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 15 Sep 2022 12:53:27 +0000
+
+tr181-mqtt (2.6.0) unstable; urgency=medium
+
+  * [USP] Open source tr181-mqtt
+  * [BART] Create ambiorix bart module
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 09 Sep 2022 15:25:57 +0000
+
+tr181-mqtt (2.5.3) unstable; urgency=medium
+
+  * Certificate and config to connect to FUT backend
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 20 Jul 2022 08:39:07 +0000
+
+tr181-mqtt (2.5.2) unstable; urgency=medium
+
+  * [KPN][ROB] CPU increased has been observed
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 18 Jul 2022 07:39:19 +0000
+
+tr181-mqtt (2.5.1) unstable; urgency=medium
+
+  * [MQTT] TLS parameters should be persistent
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 05 Jul 2022 07:28:08 +0000
+
+tr181-mqtt (2.5.0) unstable; urgency=medium
+
+  * Support TLS for MQTT.Client instance used for USP
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 20 Jun 2022 15:08:36 +0000
+
+tr181-mqtt (2.4.7) unstable; urgency=medium
+
+  * [amx][MQTT][Client] The MQTT client must support a (tr181) retransmission scheme
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 09 Jun 2022 08:10:42 +0000
+
+tr181-mqtt (2.4.6) unstable; urgency=medium
+
+  * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 19 May 2022 12:47:01 +0000
+
+tr181-mqtt (2.4.5) unstable; urgency=medium
+
+  * [MQTT] Topic must be writable after creation
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 05 May 2022 12:55:55 +0000
+
+tr181-mqtt (2.4.4) unstable; urgency=medium
+
+  * [MQTT] Clients connecting with the same ID cause conflicts
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 29 Apr 2022 14:40:34 +0000
+
+tr181-mqtt (2.4.3) unstable; urgency=medium
+
+  * [AMX] Hidden parameter cannot be saved correctly
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 21 Apr 2022 08:04:17 +0000
+
+tr181-mqtt (2.4.2) unstable; urgency=medium
+
+  * amxp timer works with miliseconds
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 15 Apr 2022 06:36:15 +0000
+
+tr181-mqtt (2.4.1) unstable; urgency=medium
+
+  * [Buildsystem] Pipes are stripped from odl files when they are installed
+
+ -- Johan JACOBS <johan.jacobs_ext@softathome.com>  Wed, 13 Apr 2022 09:47:33 +0000
+
+tr181-mqtt (2.4.0) unstable; urgency=medium
+
+  * [amx][MQTT][Client] The MQTT client must support a (tr181) retransmission scheme
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 12 Apr 2022 16:16:16 +0000
+
+tr181-mqtt (2.3.9) unstable; urgency=medium
+
+  * [USP] Re-enable data model persistency in uspagent and tr181-mqtt
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 28 Mar 2022 09:11:08 +0000
+
+tr181-mqtt (2.3.8) unstable; urgency=medium
+
+  * [MQTT] Legacy code needs to be removed
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 24 Mar 2022 14:20:56 +0000
+
+tr181-mqtt (2.3.7) unstable; urgency=medium
+
+  * [GetDebugInformation] Add data model debuginfo in component services
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 24 Mar 2022 10:45:53 +0000
+
+tr181-mqtt (2.3.6) unstable; urgency=medium
+
+  * Set KeepAliveTime to 0 by default [revert]
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 21 Mar 2022 12:52:41 +0000
+
+tr181-mqtt (2.3.5) unstable; urgency=medium
+
+  * Doc generation for tr181-mqtt component (amx)
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 18 Mar 2022 10:05:31 +0000
+
+tr181-mqtt (2.3.4) unstable; urgency=medium
+
+  * Set KeepAliveTime to 0 by default
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 14 Mar 2022 14:20:54 +0000
+
+tr181-mqtt (2.3.3) unstable; urgency=medium
+
+  * Enable core dumps by default
+  * [USPAgent] The USP Agent must be opensourced to gitlab.com/soft.at.home
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 25 Feb 2022 11:47:19 +0000
+
+tr181-mqtt (2.3.2) unstable; urgency=medium
+
+  * [IMTP] Need to reread large IMTP messages
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 28 Jan 2022 14:20:40 +0000
+
+tr181-mqtt (2.3.1) unstable; urgency=medium
+
+  * [MQTT] Properties should only be added for MQTT 5.0
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 06 Jan 2022 08:31:10 +0000
+
+tr181-mqtt (2.3.0) unstable; urgency=medium
+
+  * tr181-mqtt has trouble connecting due to DNS issue at boot
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 04 Jan 2022 16:35:10 +0000
+
+tr181-mqtt (2.2.6) unstable; urgency=medium
+
+  * [MQTT] tr181-mqtt should not try to extract msg id from TLV
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 17 Dec 2021 13:13:39 +0000
+
+tr181-mqtt (2.2.5) unstable; urgency=medium
+
+  * [USP] Agent must publish responses on controller's reply-to topic
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 13 Dec 2021 11:58:03 +0000
+
+tr181-mqtt (2.2.4) unstable; urgency=medium
+
+  * Segmentation fault when disconnecting client
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 11 Oct 2021 14:51:24 +0000
+
+tr181-mqtt (2.2.3) unstable; urgency=medium
+
+  * [ACL] Add default ACL configuration per services
+  * [USP] MQTT clients should send ping messages to stay connected
+  * Add example ACL files
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 08 Oct 2021 11:59:49 +0000
+
+tr181-mqtt (2.2.2) unstable; urgency=medium
+
+  * Issue #27: Remove references to lib_mosquitto_poc from README
+  * [USP] The USP Agent and MQTT client should have the USP backend as run time dependency
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 16 Sep 2021 07:19:05 +0000
+
+tr181-mqtt (2.2.1) unstable; urgency=medium
+
+  * [AMX] Debian packages for ambiorix plugins should create symlinks to amxrt
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 09 Sep 2021 12:05:39 +0000
+
+tr181-mqtt (2.2.0) unstable; urgency=medium
+
+  * Extend logging for MQTT properties
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 31 Aug 2021 06:09:53 +0000
+
+tr181-mqtt (2.1.3) unstable; urgency=medium
+
+  * tr181-mqtt should use tagged version of libmosquitto
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 27 Aug 2021 06:33:34 +0000
+
+tr181-mqtt (2.1.2) unstable; urgency=medium
+
+  * Remove socket fd from event loop before disconnecting the client
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 25 Aug 2021 13:19:45 +0000
+
+tr181-mqtt (2.1.1) unstable; urgency=medium
+
+  * USP components should have debian packages
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 24 Aug 2021 12:03:18 +0000
+
+tr181-mqtt (2.1.0) unstable; urgency=medium
+
+  * [USP][CDROUTER] USP Agent should provide a reply-to topic in MQTT messages
+
+ -- Johan Jacobs <johan.jacobs_ext@softathome.com>  Mon, 23 Aug 2021 15:12:40 +0000
