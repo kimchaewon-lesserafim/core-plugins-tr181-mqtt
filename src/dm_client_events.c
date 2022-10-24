@@ -382,6 +382,7 @@ static void mqtt_client_disconnect(amxd_object_t* object) {
         mqtt_client_update_status(object, "Disabled");
         if(client->con->misc_timer != NULL) {
             amxp_timer_delete(&client->con->misc_timer);
+            client->con->misc_timer = NULL;
         }
         client->con = NULL;
     } else {

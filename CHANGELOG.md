@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.7.2 - 2022-10-24(10:00:12 +0000)
+
+### Fixes
+
+- [MQTT] Segmentation fault in tr181-mqtt after enabling client
+
 ## Release v2.7.1 - 2022-09-20(11:52:37 +0000)
 
 ### Other

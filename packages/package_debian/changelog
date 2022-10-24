@@ -1,3 +1,9 @@
+tr181-mqtt (2.7.2) unstable; urgency=medium
+
+  * [MQTT] Segmentation fault in tr181-mqtt after enabling client
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 24 Oct 2022 10:00:12 +0000
+
 tr181-mqtt (2.7.1) unstable; urgency=medium
 
   * Disable opensource CI

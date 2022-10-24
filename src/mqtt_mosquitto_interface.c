@@ -587,6 +587,7 @@ void mqtt_delete(mqtt_con_t** con) {
         mosquitto_user_data_set(mosq, NULL);
         mosquitto_destroy(mosq);
         amxp_timer_delete(&(*con)->misc_timer);
+        (*con)->misc_timer = NULL;
 
         mqtt_ctrl_lock();
         amxc_llist_clean(&(*con)->items, mqtt_free_pending);
@@ -706,6 +707,7 @@ exit:
 
 int mqtt_disconnect(mqtt_con_t* con, int reason) {
     amxp_timer_delete(&con->misc_timer);
+    con->misc_timer = NULL;
     return mosquitto_disconnect_v5((struct mosquitto*) con->lib_data, reason, NULL);
 }
 
