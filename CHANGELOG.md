@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.7.3 - 2022-10-26(06:54:37 +0000)
+
+### Changes
+
+- It must be possible to accept multiple MQTT connections per Client
+
 ## Release v2.7.2 - 2022-10-24(10:00:12 +0000)
 
 ### Fixes

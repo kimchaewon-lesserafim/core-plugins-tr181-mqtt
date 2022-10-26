@@ -71,6 +71,7 @@
 #include "dm_mqtt.h"
 #include "dm_mqtt_utilities.h"
 #include "mqtt_interface.h"
+#include "mqtt_imtp.h"
 
 #define SOCKET_DIR "/var/run/mqtt"
 
@@ -86,29 +87,6 @@ void _print_event(const char* const sig_name,
         fflush(stdout);
         amxc_var_dump(data, STDOUT_FILENO);
     }
-}
-
-static int mqtt_close_connections(UNUSED amxd_object_t* clients,
-                                  amxd_object_t* client_obj,
-                                  UNUSED void* priv) {
-    mqtt_client_t* client = (mqtt_client_t*) client_obj->priv;
-    mqtt_imtp_t* imtp = NULL;
-
-    when_null(client, exit);
-    imtp = client->imtp;
-    when_null(imtp, exit);
-
-    if(imtp->listen_ctx != NULL) {
-        amxo_connection_remove(mqtt_get_parser(), amxb_get_fd(imtp->listen_ctx));
-        amxb_free(&imtp->listen_ctx);
-    }
-    if(imtp->accepted_ctx != NULL) {
-        amxo_connection_remove(mqtt_get_parser(), amxb_get_fd(imtp->accepted_ctx));
-        amxb_free(&imtp->accepted_ctx);
-    }
-
-exit:
-    return 0;
 }
 
 static void mqtt_create_socket_dir(void) {
@@ -151,8 +129,6 @@ static void mqtt_init(amxd_dm_t* dm, amxo_parser_t* parser) {
 }
 
 static void mqtt_exit(UNUSED amxd_dm_t* dm, UNUSED amxo_parser_t* parser) {
-    amxd_object_t* clients = amxd_dm_findf(dm, "MQTT.Client.");
-    amxd_object_for_all(clients, "*", mqtt_close_connections, NULL);
     mqtt_cleanup_lib();
     netmodel_cleanup();
     app.dm = NULL;

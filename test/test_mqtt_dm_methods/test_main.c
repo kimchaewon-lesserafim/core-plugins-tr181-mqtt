@@ -71,7 +71,7 @@ int main(void) {
         cmocka_unit_test(test_can_accept_socket_connection),
         cmocka_unit_test(test_can_read_accepted),
         cmocka_unit_test(test_can_read_in_parts),
-        cmocka_unit_test(test_client_cannot_create_second_connection),
+        cmocka_unit_test(test_client_can_create_second_connection),
         cmocka_unit_test(test_invalid_read_closes_connection),
         cmocka_unit_test(test_client_force_reconnect),
         cmocka_unit_test(test_client_delete_during_force_reconnect),

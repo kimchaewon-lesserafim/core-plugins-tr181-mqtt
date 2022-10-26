@@ -98,7 +98,21 @@
 
             void ForceReconnect();
             %protected void publish(%in %mandatory %strict string topic, %in %mandatory %strict string payload);
-            %protected uint32 CreateListenSocket(%in %mandatory %strict string uri);
+
+            /**
+                Creates a unix domain listen socket for the MQTT Client where a service can connect to.
+                After connecting the service can use it to send IMTP messages to the MQTT client. If the
+                service is interested in receiving published messages from this client, it can list these
+                as comma-separated values in the receiver_types argument.
+
+                Args:
+                  - uri: Uniform Resource Identifier (RFC 3986) which contains the path to create the listen socket
+                    example: usp:/var/run/impt/client.sock
+                  - receiver_types: csv string of types of published messages that should be forwarded on the accepted connection.
+                    Possible types are:
+                        - USP
+             */
+            %protected uint32 CreateListenSocket(%in %mandatory %strict string uri, %in string receiver_types);
 
             %persistent object Subscription[] {
                 counted with SubscriptionNumberOfEntries;

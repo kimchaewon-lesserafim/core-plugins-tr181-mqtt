@@ -230,7 +230,7 @@ static int mqtt_client_new(amxd_object_t* object,
 
     if(object->priv == NULL) {
         *client = calloc(1, sizeof(mqtt_client_t));
-        (*client)->imtp = calloc(1, sizeof(mqtt_imtp_t));
+        amxc_llist_init(&(*client)->imtp_cons);
         object->priv = *client;
     } else {
         *client = (mqtt_client_t*) object->priv;
@@ -339,7 +339,6 @@ static void mqtt_client_connect(amxd_object_t* object) {
         }
         passwd_param = amxd_object_get_param_def(object, "Password");
         passwd = amxc_var_constcast(cstring_t, &passwd_param->value);
-        proto_version = GET_CHAR(&params, "ProtocolVersion");
         mqtt_client_update_status(object, "Connecting");
         retval = mqtt_connect(client->con,
                               GET_CHAR(&params, "BrokerAddress"),

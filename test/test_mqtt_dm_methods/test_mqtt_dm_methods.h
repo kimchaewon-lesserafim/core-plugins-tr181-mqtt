@@ -65,7 +65,7 @@ int test_mqtt_setup(void** state);
 int test_mqtt_teardown(void** state);
 
 void test_client_create_listen_socket(void** state);
-void test_client_cannot_create_second_connection(void** state);
+void test_client_can_create_second_connection(void** state);
 void test_can_accept_socket_connection(void** state);
 void test_can_read_accepted(void** state);
 void test_can_read_in_parts(void** state);

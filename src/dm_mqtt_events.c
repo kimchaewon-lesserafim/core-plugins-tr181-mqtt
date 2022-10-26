@@ -62,14 +62,16 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <imtp/imtp_message.h>
+#include <imtp/imtp_connection.h>
+
 #include <debug/sahtrace.h>
 
 #include "mqtt.h"
 #include "dm_mqtt.h"
 #include "dm_mqtt_utilities.h"
 #include "mqtt_interface.h"
-#include <imtp/imtp_message.h>
-#include <imtp/imtp_connection.h>
+#include "mqtt_imtp.h"
 
 static int mqtt_subscription_exists(mqtt_con_t* con, char* topic) {
     int retval = -1;
@@ -299,23 +301,6 @@ exit:
     return;
 }
 
-static void build_full_tlv(imtp_tlv_t** tlv, char* topic, void* payload, int payloadlen) {
-    imtp_tlv_t* tlv_head = NULL;
-    imtp_tlv_t* tlv_protobuf = NULL;
-
-    imtp_tlv_new(&tlv_head, imtp_tlv_type_head, 0, NULL, 0, IMTP_TLV_TAKE);
-    imtp_tlv_new(&tlv_protobuf, imtp_tlv_type_protobuf_bytes, payloadlen, payload, 0, IMTP_TLV_COPY);
-    imtp_tlv_add(tlv_head, tlv_protobuf);
-    if(topic != NULL) {
-        imtp_tlv_t* tlv_topic = NULL;
-        imtp_tlv_new(&tlv_topic, imtp_tlv_type_topic, strlen(topic), topic, 0, IMTP_TLV_TAKE);
-        imtp_tlv_add(tlv_head, tlv_topic);
-    }
-
-    (*tlv) = tlv_head;
-}
-
-
 static void send_amx_event(amxd_object_t* obj, mqtt_item_t* item) {
     amxc_var_t params;
     const char* server = NULL;
@@ -346,24 +331,6 @@ static void send_amx_event(amxd_object_t* obj, mqtt_item_t* item) {
     amxc_var_clean(&params);
 }
 
-static void mqtt_client_forward_message(mqtt_client_t* client, mqtt_item_t* item) {
-    int retval = -1;
-    void* bmsg = NULL;
-    imtp_tlv_t* tlv = NULL;
-    amxc_var_t* props = GET_ARG(&item->data, ITEMF_PROPS);
-    char* resp_topic = amxc_var_dyncast(cstring_t, GET_ARG(props, "response-topic"));
-
-    SAH_TRACEZ_INFO(ME, "Sending message to agent with response-topic %s", resp_topic);
-    build_full_tlv(&tlv, resp_topic, item->payload, item->payloadlen);
-    imtp_message_to_bytes(tlv, &bmsg);
-    retval = write(amxb_get_fd(client->imtp->accepted_ctx), bmsg, tlv->length + 8);
-    if(retval < 0) {
-        SAH_TRACEZ_ERROR(ME, "Error sending tlv over uds");
-    }
-    free(bmsg);
-    imtp_tlv_delete(&tlv);
-}
-
 static void mqtt_client_message(mqtt_con_t* con,
                                 mqtt_item_t* item) {
     amxd_object_t* object = (amxd_object_t*) con->client_inst;
@@ -378,8 +345,9 @@ static void mqtt_client_message(mqtt_con_t* con,
 
     send_amx_event(object, item);
 
-    if(client->imtp->accepted_ctx != NULL) {
-        mqtt_client_forward_message(client, item);
+    amxc_llist_iterate(it, &client->imtp_cons) {
+        mqtt_imtp_t* imtp = amxc_llist_it_get_data(it, mqtt_imtp_t, it);
+        mqtt_imtp_forward_message(imtp, item);
     }
 
     client->stats.publish_recv++;

@@ -75,8 +75,8 @@
 #include "mock.h"
 #include "amxb_mock.h"
 
-static void test_add_tlv_json(imtp_tlv_t* tlv_head) {
-    imtp_tlv_t* tlv_json = NULL;
+static void test_add_tlv_mqtt_props(imtp_tlv_t* tlv_head) {
+    imtp_tlv_t* tlv_mqtt_props = NULL;
     amxc_var_t usp_props;
     amxc_var_t* user_props = NULL;
     const char* json_str;
@@ -92,9 +92,9 @@ static void test_add_tlv_json(imtp_tlv_t* tlv_head) {
     amxc_var_cast(&usp_props, AMXC_VAR_ID_JSON);
     json_str = amxc_var_constcast(jstring_t, &usp_props);
 
-    imtp_tlv_new(&tlv_json, imtp_tlv_type_json, strlen(json_str),
+    imtp_tlv_new(&tlv_mqtt_props, imtp_tlv_type_mqtt_props, strlen(json_str),
                  (char*) json_str, 0, IMTP_TLV_COPY);
-    imtp_tlv_add(tlv_head, tlv_json);
+    imtp_tlv_add(tlv_head, tlv_mqtt_props);
 
     amxc_var_clean(&usp_props);
 }
@@ -143,7 +143,7 @@ int __wrap_amxb_read_raw(UNUSED const amxb_bus_ctx_t* const ctx,
         imtp_tlv_add(tlv_head, tlv_topic);
         imtp_tlv_new(&tlv_pbuf, imtp_tlv_type_protobuf_bytes, 4, bytes, 0, IMTP_TLV_COPY);
         imtp_tlv_add(tlv_head, tlv_pbuf);
-        test_add_tlv_json(tlv_head);
+        test_add_tlv_mqtt_props(tlv_head);
         break;
     case 2: // TLV without head
         memcpy(buf, bytes, 4);

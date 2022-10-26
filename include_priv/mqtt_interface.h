@@ -138,13 +138,6 @@ typedef struct _mqtt_stats_t {
     uint32_t pub_errors;
 } mqtt_stats_t;
 
-typedef struct _mqtt_imtp {
-    amxb_bus_ctx_t* listen_ctx;     // ptr to a bus context created with amxb_listen
-    amxb_bus_ctx_t* accepted_ctx;   // ptr to a bus context created with amxb_accept
-    uint8_t* buffer;                // buffer to save (partial) IMTP message
-    ssize_t read_len;               // keeps track of the number of bytes read for the current IMTP message
-} mqtt_imtp_t;
-
 typedef struct _mqtt_client_interface_t {
     char* name;
     bool isup;
@@ -155,13 +148,23 @@ typedef struct _mqtt_client_interface_t {
 typedef struct _mqtt_client {
     mqtt_con_t* con;
     mqtt_stats_t stats;
-    mqtt_imtp_t* imtp;
+    amxc_llist_t imtp_cons;
     uint64_t reconnect_id;          // call id to track ForceReconnect
     bool reconnect_busy;            // boolean to indicate ForceReconnect is in progress
     amxp_timer_t* con_retry_timer;  // timer to track when a reconnect should be tried
     uint32_t nbr_con_retries;
     mqtt_client_interface_t interface;
 } mqtt_client_t;
+
+typedef struct _mqtt_imtp {
+    amxc_llist_it_t it;             // linked list iterator to track several of these in mqtt_client_t
+    amxb_bus_ctx_t* listen_ctx;     // ptr to a bus context created with amxb_listen
+    amxb_bus_ctx_t* accepted_ctx;   // ptr to a bus context created with amxb_accept
+    uint8_t* buffer;                // buffer to save (partial) IMTP message
+    ssize_t read_len;               // keeps track of the number of bytes read for the current IMTP message
+    csv_string_t receiver_types;    // csv string indicating which types of MQTT messages the connected service wishes to receive
+    mqtt_client_t* client;          // pointer to client 'parent' struct
+} mqtt_imtp_t;
 
 typedef struct _mqtt_item {
     amxc_lqueue_it_t qit;

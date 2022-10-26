@@ -65,6 +65,7 @@
 #include "mqtt.h"
 #include "dm_mqtt.h"
 #include "mqtt_interface.h"
+#include "mqtt_imtp.h"
 
 amxd_status_t _mqtt_instance_is_valid(amxd_object_t* object,
                                       UNUSED amxd_param_t* param,
@@ -131,24 +132,14 @@ amxd_status_t _mqtt_instance_cleanup(amxd_object_t* object,
     client = (mqtt_client_t*) object->priv;
     if(client != NULL) {
         mqtt_con_t* con = client->con;
-        mqtt_imtp_t* imtp = client->imtp;
         mqtt_client_interface_clean(object);
+
         if(con != NULL) {
             mqtt_delete(&client->con);
         }
-        if(imtp->listen_ctx != NULL) {
-            amxo_connection_remove(mqtt_get_parser(), amxb_get_fd(imtp->listen_ctx));
-            amxb_free(&imtp->listen_ctx);
-            imtp->listen_ctx = NULL;
-        }
-        if(imtp->accepted_ctx != NULL) {
-            amxo_connection_remove(mqtt_get_parser(), amxb_get_fd(imtp->accepted_ctx));
-            amxb_free(&imtp->accepted_ctx);
-            imtp->accepted_ctx = NULL;
-        }
+        mqtt_imtp_connections_clean(client);
+
         amxp_timer_delete(&client->con_retry_timer);
-        free(imtp->buffer);
-        free(imtp);
         free(client);
         object->priv = NULL;
     }
