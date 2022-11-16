@@ -96,6 +96,15 @@
                 on action validate call check_maximum_length 65535;
             }
 
+            /**
+             * The default send buffer size for TCP sockets in bytes.
+             * 0 mean this parameter is ignored, the sensible value is 174760.
+             * @version 1.0
+             */
+            %persistent %protected uint32 TcpSendMem {
+                default 0;
+            }
+
             void ForceReconnect();
             %protected void publish(%in %mandatory %strict string topic, %in %mandatory %strict string payload);
 

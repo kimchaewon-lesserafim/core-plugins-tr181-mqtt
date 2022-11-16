@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.0 - 2022-11-16(08:03:57 +0000)
+
+### New
+
+- Add TcpSendMem parameter to Client object
+
 ## Release v2.7.3 - 2022-10-26(06:54:37 +0000)
 
 ### Changes

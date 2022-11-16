@@ -347,6 +347,7 @@ static void mqtt_client_connect(amxd_object_t* object) {
                               GET_CHAR(&params, "Username"),
                               passwd,
                               proto_version,
+                              GET_UINT32(&params, "TcpSendMem"),
                               &props);
         if(retval != 0) {
             SAH_TRACEZ_ERROR(ME, "Error during mqtt_connect");

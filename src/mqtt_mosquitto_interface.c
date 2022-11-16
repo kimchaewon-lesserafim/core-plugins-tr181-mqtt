@@ -658,6 +658,7 @@ int mqtt_connect(mqtt_con_t* con,
                  const char* username,
                  const char* pwd,
                  const char* proto_version,
+                 uint32_t tcp_send_mem,
                  amxc_var_t* user_props) {
     int rv = 0;
     const amxc_htable_t* hprops = amxc_var_constcast(amxc_htable_t, user_props);
@@ -686,6 +687,16 @@ int mqtt_connect(mqtt_con_t* con,
 
     con->mqtt_fd = mosquitto_socket(mosq);
     SAH_TRACEZ_INFO(ME, "mqtt fd: %d", con->mqtt_fd);
+
+    if((tcp_send_mem != 0) && (con->mqtt_fd > 0)) {
+        int ret = 0;
+        SAH_TRACE_INFO("(socket %d): set default tcp_send_mem to %u", con->mqtt_fd, tcp_send_mem);
+        ret = setsockopt(con->mqtt_fd, SOL_SOCKET, SO_SNDBUF, &tcp_send_mem, sizeof(int));
+        if(ret != 0) {
+            SAH_TRACE_ERROR("setting tcp_wmem=%u failed, %s", tcp_send_mem, strerror(errno));
+        }
+    }
+
     if(rv == 0) {
         SAH_TRACEZ_INFO(ME, "mosquitto_connect_bind_async_v5 successfully done");
         amxo_connection_add(mqtt_get_parser(), con->mqtt_fd, mqtt_handle_message, NULL, AMXO_CUSTOM, con);
