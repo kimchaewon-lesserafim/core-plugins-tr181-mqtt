@@ -1,3 +1,9 @@
+tr181-mqtt (2.8.1) unstable; urgency=medium
+
+  * [Config] coredump generation should be configurable
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 09 Dec 2022 09:29:22 +0000
+
 tr181-mqtt (2.8.0) unstable; urgency=medium
 
   * Add TcpSendMem parameter to Client object
