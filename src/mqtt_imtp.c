@@ -58,6 +58,7 @@
 **
 ****************************************************************************/
 
+#define _POSIX_C_SOURCE 200809L // needed for strdup
 #include <stdlib.h>
 #include <string.h>
 
@@ -396,6 +397,12 @@ int mqtt_imtp_forward_message(mqtt_imtp_t* imtp, mqtt_item_t* item) {
     imtp_tlv_t* tlv = NULL;
     amxc_var_t* props = GET_ARG(&item->data, ITEMF_PROPS);
     char* resp_topic = amxc_var_dyncast(cstring_t, GET_ARG(props, "response-topic"));
+    const char* topic = GET_CHAR(&item->data, "topic");
+    if((resp_topic == NULL) && (topic != NULL)) {
+        // Fix interoperability with different mqtt broker
+        // It will be freed by imtp_tlv_delete.
+        resp_topic = strdup(topic);
+    }
 
     when_null(imtp->accepted_ctx, exit);
     // TODO determine type based on MQTT Content Type property

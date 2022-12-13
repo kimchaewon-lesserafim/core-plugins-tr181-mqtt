@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.9.0 - 2022-12-13(09:04:47 +0000)
+
+### Other
+
+- Add interop with different MQTT Broker version
+
 ## Release v2.8.1 - 2022-12-09(09:29:21 +0000)
 
 ### Fixes
