@@ -92,7 +92,7 @@ amxd_status_t _mqtt_instance_is_valid(amxd_object_t* object,
     }
 
     address = GET_CHAR(&params, "BrokerAddress");
-    clean_session = GET_BOOL(&params, "ClientSession");
+    clean_session = GET_BOOL(&params, "CleanSession");
     client_id = GET_CHAR(&params, "ClientID");
     protocol_version = GET_CHAR(&params, "ProtocolVersion");
 

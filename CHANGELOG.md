@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.9.1 - 2023-01-02(07:39:56 +0000)
+
+### Fixes
+
+- [TR181-MQTT Client] tr181-mqtt wants a non empty ClientID with MQTT 3.1.1
+
 ## Release v2.9.0 - 2022-12-13(09:04:47 +0000)
 
 ### Other
