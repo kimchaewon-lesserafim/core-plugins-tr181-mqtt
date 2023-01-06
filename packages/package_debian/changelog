@@ -1,3 +1,9 @@
+tr181-mqtt (2.9.2) unstable; urgency=medium
+
+  * [KPN SW2][Security]Restrict ACL of admin user
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 06 Jan 2023 13:04:22 +0000
+
 tr181-mqtt (2.9.1) unstable; urgency=medium
 
   * [TR181-MQTT Client] tr181-mqtt wants a non empty ClientID with MQTT 3.1.1

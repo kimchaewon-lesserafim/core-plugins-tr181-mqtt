@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.9.2 - 2023-01-06(13:04:21 +0000)
+
+### Other
+
+- [KPN SW2][Security]Restrict ACL of admin user
+
 ## Release v2.9.1 - 2023-01-02(07:39:56 +0000)
 
 ### Fixes
