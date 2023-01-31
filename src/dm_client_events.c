@@ -320,6 +320,10 @@ static void mqtt_client_connect(amxd_object_t* object) {
         } else {
             clean_session = GET_BOOL(&params, "CleanSession");
         }
+        if(client->con != NULL) {
+            // remove object pointer from connection object
+            client->con->client_inst = NULL;
+        }
         if(mqtt_new(&(client)->con,
                     GET_CHAR(&params, "ClientID"),
                     clean_session,
@@ -384,7 +388,6 @@ static void mqtt_client_disconnect(amxd_object_t* object) {
             amxp_timer_delete(&client->con->misc_timer);
             client->con->misc_timer = NULL;
         }
-        client->con = NULL;
     } else {
         SAH_TRACEZ_ERROR(ME, "Error during mqtt_disconnect");
         mqtt_client_update_status(object, "Error");

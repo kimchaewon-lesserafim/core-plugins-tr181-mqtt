@@ -62,6 +62,17 @@
 #define __TEST_IMTP_MOCK_H__
 
 #include <imtp/imtp_connection.h>
+#include <amxc/amxc.h>
+struct _imtp_connection {
+    int fd;
+    struct sockaddr_un* addr_self;
+    struct sockaddr_un* addr_other;
+    bool (* imtp_connection_accept_cb)(struct _imtp_connection*);
+    uint32_t flags;
+    amxc_llist_it_t it;
+    uint8_t* buffer;
+    ssize_t read_len;
+};
 
 int __wrap_imtp_connection_connect(imtp_connection_t** icon, char* from_uri, char* to_uri);
 void __wrap_imtp_connection_delete(imtp_connection_t** icon);

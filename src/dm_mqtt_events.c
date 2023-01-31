@@ -264,38 +264,39 @@ static void mqtt_client_disconnected(mqtt_con_t* con,
     amxc_var_init(&params);
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
 
-    when_null(object, exit);
-    when_null(object->priv, exit);
-    client = (mqtt_client_t*) object->priv;
-
-    amxd_trans_select_object(&trans, object);
-    amxd_trans_set_value(cstring_t, &trans, "Status", "Disabled");
-
-    amxd_object_get_params(object, &params, amxd_dm_access_protected);
-    if(strcmp(GET_CHAR(&params, "ProtocolVersion"), "5.0") == 0) {
-        if(GET_BOOL(&params, "CleanStart")) {
-            mqtt_client_for_all(object,
-                                "Subscription.[Status == 'Subscribed'].",
-                                mqtt_client_sub_reset,
-                                &trans);
-        }
-    } else {
-        if(GET_BOOL(&params, "CleanSession")) {
-            mqtt_client_for_all(object,
-                                "Subscription.[Status == 'Subscribed'].",
-                                mqtt_client_sub_reset,
-                                &trans);
-        }
+    if(object != NULL) {
+        client = (mqtt_client_t*) object->priv;
     }
 
-    amxd_trans_apply(&trans, mqtt_get_dm());
+    if((client != NULL) && (client->con != NULL) && (client->con == con)) {
+        amxd_trans_select_object(&trans, object);
+        amxd_trans_set_value(cstring_t, &trans, "Status", "Disabled");
+
+        amxd_object_get_params(object, &params, amxd_dm_access_protected);
+        if(strcmp(GET_CHAR(&params, "ProtocolVersion"), "5.0") == 0) {
+            if(GET_BOOL(&params, "CleanStart")) {
+                mqtt_client_for_all(object,
+                                    "Subscription.[Status == 'Subscribed'].",
+                                    mqtt_client_sub_reset,
+                                    &trans);
+            }
+        } else {
+            if(GET_BOOL(&params, "CleanSession")) {
+                mqtt_client_for_all(object,
+                                    "Subscription.[Status == 'Subscribed'].",
+                                    mqtt_client_sub_reset,
+                                    &trans);
+            }
+        }
+
+        amxd_trans_apply(&trans, mqtt_get_dm());
+        client->con = NULL;
+    }
 
     mqtt_delete(&con);
-    client->con = NULL;
 
     amxp_sigmngr_emit_signal(NULL, "mqtt:disconnected", NULL);
 
-exit:
     amxd_trans_clean(&trans);
     amxc_var_clean(&params);
     return;

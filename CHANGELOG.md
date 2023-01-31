@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.9.3 - 2023-01-31(08:15:12 +0000)
+
+### Fixes
+
+- [MQTT][USP] Overlapping reconnects can cause a segmentation fault
+
 ## Release v2.9.2 - 2023-01-06(13:04:21 +0000)
 
 ### Other
