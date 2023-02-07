@@ -138,6 +138,7 @@ int mqtt_client_subscribe(amxd_object_t* client,
     int32_t msg_id = 0;
     amxd_trans_t* trans = (amxd_trans_t*) priv;
     mqtt_sub_t* sub_ref = NULL;
+    char* topic = NULL;
 
     amxc_var_init(&params);
     when_null(cl, exit);
@@ -152,9 +153,12 @@ int mqtt_client_subscribe(amxd_object_t* client,
 
     amxd_object_get_params(sub, &params, amxd_dm_access_protected);
 
+    topic = amxc_var_dyncast(cstring_t, GET_ARG(&params, "Topic"));
+    when_str_empty(topic, exit);
+
     retval = mqtt_subscribe(cl->con,
                             &msg_id,
-                            GET_CHAR(&params, "Topic"),
+                            topic,
                             GET_UINT32(&params, "QoS"),
                             0);
 
@@ -165,6 +169,8 @@ int mqtt_client_subscribe(amxd_object_t* client,
     }
 
     sub_ref->sub_obj = sub;
+    free(sub_ref->topic);
+    sub_ref->topic = topic;
     sub_ref->message_id = msg_id;
     amxc_llist_append(&(cl->con->subs), &sub_ref->it);
 

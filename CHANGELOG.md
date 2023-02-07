@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.9.4 - 2023-02-07(08:36:15 +0000)
+
+### Other
+
+- [SAHPairing] Make sahpairing work with MQTT client
+
 ## Release v2.9.3 - 2023-01-31(08:15:12 +0000)
 
 ### Fixes

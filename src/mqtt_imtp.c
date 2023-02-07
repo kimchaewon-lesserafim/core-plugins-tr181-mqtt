@@ -300,7 +300,7 @@ exit:
     return;
 }
 
-static void mqtt_imtp_build_tlv_pbuf(imtp_tlv_t** tlv, char* topic, void* payload, int payloadlen) {
+static void mqtt_imtp_build_tlv_pbuf(imtp_tlv_t** tlv, char* topic, char* pattern, void* payload, int payloadlen) {
     imtp_tlv_t* tlv_head = NULL;
     imtp_tlv_t* tlv_protobuf = NULL;
 
@@ -311,6 +311,11 @@ static void mqtt_imtp_build_tlv_pbuf(imtp_tlv_t** tlv, char* topic, void* payloa
         imtp_tlv_t* tlv_topic = NULL;
         imtp_tlv_new(&tlv_topic, imtp_tlv_type_topic, strlen(topic), topic, 0, IMTP_TLV_TAKE);
         imtp_tlv_add(tlv_head, tlv_topic);
+    }
+    if(pattern != NULL) {
+        imtp_tlv_t* tlv_pattern = NULL;
+        imtp_tlv_new(&tlv_pattern, imtp_tlv_type_pattern, strlen(pattern), pattern, 0, IMTP_TLV_COPY);
+        imtp_tlv_add(tlv_head, tlv_pattern);
     }
 
     (*tlv) = tlv_head;
@@ -391,10 +396,40 @@ exit:
     return;
 }
 
-int mqtt_imtp_forward_message(mqtt_imtp_t* imtp, mqtt_item_t* item) {
+static char* mqtt_imtp_get_matching_pattern(amxd_object_t* object, const char* topic) {
+    amxd_object_t* subscriptions = amxd_object_get(object, "Subscription");
+    amxd_object_t* sub = NULL;
+    mqtt_sub_t* sub_ref = NULL;
+    bool match = false;
+
+    amxd_object_for_each(instance, it, subscriptions) {
+        sub = amxc_llist_it_get_data(it, amxd_object_t, it);
+        if(sub->priv == NULL) {
+            sub = NULL;
+            continue;
+        }
+        sub_ref = (mqtt_sub_t*) sub->priv;
+
+        mqtt_topic_matches_sub(sub_ref->topic, topic, &match);
+        if(match) {
+            return sub_ref->topic;
+        }
+    }
+
+    return NULL;
+}
+
+int mqtt_imtp_forward_message(amxd_object_t* obj, mqtt_imtp_t* imtp, mqtt_item_t* item) {
     int retval = -1;
     void* bmsg = NULL;
     imtp_tlv_t* tlv = NULL;
+
+    when_null(imtp->accepted_ctx, exit);
+    // TODO determine type based on MQTT Content Type property
+    // Always assume USP for now, because we have no guarantees that this property is correctly
+    // filled in by all 3rd party MQTT implementations
+    when_false(mqtt_imtp_needs_message(imtp->receiver_types, "USP"), exit);
+
     amxc_var_t* props = GET_ARG(&item->data, ITEMF_PROPS);
     char* resp_topic = amxc_var_dyncast(cstring_t, GET_ARG(props, "response-topic"));
     const char* topic = GET_CHAR(&item->data, "topic");
@@ -403,15 +438,10 @@ int mqtt_imtp_forward_message(mqtt_imtp_t* imtp, mqtt_item_t* item) {
         // It will be freed by imtp_tlv_delete.
         resp_topic = strdup(topic);
     }
+    char* pattern = mqtt_imtp_get_matching_pattern(obj, topic);
 
-    when_null(imtp->accepted_ctx, exit);
-    // TODO determine type based on MQTT Content Type property
-    // Always assume USP for now, because we have no guarantees that this property is correctly
-    // filled in by all 3rd party MQTT implementations
-    when_false(mqtt_imtp_needs_message(imtp->receiver_types, "USP"), exit);
-
-    SAH_TRACEZ_INFO(ME, "Sending message to agent with response-topic %s", resp_topic);
-    mqtt_imtp_build_tlv_pbuf(&tlv, resp_topic, item->payload, item->payloadlen);
+    SAH_TRACEZ_INFO(ME, "Sending message to agent with response-topic %s pattern %s", resp_topic, pattern);
+    mqtt_imtp_build_tlv_pbuf(&tlv, resp_topic, pattern, item->payload, item->payloadlen);
     imtp_message_to_bytes(tlv, &bmsg);
     retval = write(amxb_get_fd(imtp->accepted_ctx), bmsg, tlv->length + 8);
     if(retval < 0) {

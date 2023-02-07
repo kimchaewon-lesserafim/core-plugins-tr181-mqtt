@@ -84,6 +84,7 @@ amxd_status_t _mqtt_subscription_cleanup(amxd_object_t* object,
     sub_ref = (mqtt_sub_t*) object->priv;
     if(sub_ref != NULL) {
         amxc_llist_it_take(&sub_ref->it);
+        free(sub_ref->topic);
         free(sub_ref);
         object->priv = NULL;
     }

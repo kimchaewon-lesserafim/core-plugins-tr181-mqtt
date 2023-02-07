@@ -70,7 +70,7 @@ extern "C"
 
 void mqtt_imtp_connection_accept(int fd, void* priv);
 
-int mqtt_imtp_forward_message(mqtt_imtp_t* imtp, mqtt_item_t* item);
+int mqtt_imtp_forward_message(amxd_object_t* obj, mqtt_imtp_t* imtp, mqtt_item_t* item);
 
 void mqtt_imtp_connections_clean(mqtt_client_t* client);
 

@@ -348,7 +348,7 @@ static void mqtt_client_message(mqtt_con_t* con,
 
     amxc_llist_iterate(it, &client->imtp_cons) {
         mqtt_imtp_t* imtp = amxc_llist_it_get_data(it, mqtt_imtp_t, it);
-        mqtt_imtp_forward_message(imtp, item);
+        mqtt_imtp_forward_message(object, imtp, item);
     }
 
     client->stats.publish_recv++;
