@@ -119,6 +119,7 @@ int test_mqtt_setup(UNUSED void** state) {
 
     handle_events();
 
+    will_return(__wrap_amxb_listen, -1); // setup direct pcb listen socket
     assert_int_equal(_mqtt_main(0, dm, &parser), 0);
 
     amxd_trans_select_pathf(&trans, "MQTT.Client.");

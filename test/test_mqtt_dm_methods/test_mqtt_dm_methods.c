@@ -152,6 +152,7 @@ int test_mqtt_setup(UNUSED void** state) {
 
     handle_events();
 
+    will_return(__wrap_amxb_listen, -1); // setup direct pcb listen socket
     assert_int_equal(_mqtt_main(0, dm, &parser), 0);
 
     // Create one MQTT.Client. instance
@@ -192,6 +193,7 @@ void test_client_create_listen_socket(UNUSED void** state) {
     object = amxd_dm_findf(mock_get_dm(), "MQTT.Client.1.");
     assert_non_null(object);
 
+    will_return(__wrap_amxb_listen, 0);
     will_return(__wrap_amxb_get_fd, 123);
     assert_int_equal(_Client_CreateListenSocket(object, NULL, &args, &ret), 0);
 
@@ -308,6 +310,7 @@ void test_client_can_create_second_connection(UNUSED void** state) {
     object = amxd_dm_findf(mock_get_dm(), "MQTT.Client.1.");
     assert_non_null(object);
 
+    will_return(__wrap_amxb_listen, 0);
     will_return(__wrap_amxb_get_fd, 456);
     assert_int_equal(_Client_CreateListenSocket(object, NULL, &args, &ret), amxd_status_ok);
 

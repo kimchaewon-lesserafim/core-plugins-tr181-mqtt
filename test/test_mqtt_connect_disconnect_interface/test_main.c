@@ -70,7 +70,7 @@ int main(void) {
         cmocka_unit_test(test_can_create_client),
         cmocka_unit_test(test_when_interface_down_do_not_connect_client),
         cmocka_unit_test(test_when_interface_up_client_connected),
-        cmocka_unit_test(test_when_interface_down_client_diconnected),
+        cmocka_unit_test(test_when_interface_down_client_disconnected),
     };
     return cmocka_run_group_tests(tests, test_mqtt_setup, test_mqtt_teardown);
 }

@@ -35,7 +35,7 @@ endif
 
 LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC
 LDFLAGS += $(shell pkg-config --libs libmosquitto) \
-           -lamxc -lamxj -lamxd -lamxo -lamxb -lamxp -limtp -lsahtrace -lnetmodel -lm
+           -lamxc -lamxj -lamxp -lamxd -lamxo -lamxb -limtp -lsahtrace -lnetmodel -lm
 
 # targets
 all: $(TARGET_SO) $(TARGET_A)

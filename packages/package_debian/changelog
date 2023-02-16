@@ -1,3 +1,10 @@
+tr181-mqtt (2.9.5) unstable; urgency=medium
+
+  * Add tr181-mqtt/tr181-localagent/uspagent into processmonitor
+  * Setup direct pcb connection for tr181-localagent
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 16 Feb 2023 10:29:46 +0000
+
 tr181-mqtt (2.9.4) unstable; urgency=medium
 
   * [SAHPairing] Make sahpairing work with MQTT client

@@ -101,6 +101,7 @@ int test_mqtt_setup(UNUSED void** state) {
 
     handle_events();
 
+    will_return(__wrap_amxb_listen, -1); // setup direct pcb listen socket
     assert_int_equal(_mqtt_main(0, dm, &parser), 0);
 
     return 0;
@@ -110,7 +111,6 @@ int test_mqtt_teardown(UNUSED void** state) {
     amxd_dm_t* dm = mock_get_dm();
 
     assert_int_equal(_mqtt_main(1, dm, &parser), 0);
-    expect_any_count(__wrap_mosquitto_destroy, mosq, 1);
 
     amxo_parser_clean(&parser);
     mock_cleanup_dm();
@@ -248,7 +248,7 @@ void test_when_interface_up_client_connected(UNUSED void** state) {
     amxc_var_clean(&ret);
 }
 
-void test_when_interface_down_client_diconnected(UNUSED void** state) {
+void test_when_interface_down_client_disconnected(UNUSED void** state) {
 
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client.1.");
     assert_non_null(client);

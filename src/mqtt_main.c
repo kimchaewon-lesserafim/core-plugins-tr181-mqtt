@@ -72,8 +72,7 @@
 #include "dm_mqtt_utilities.h"
 #include "mqtt_interface.h"
 #include "mqtt_imtp.h"
-
-#define SOCKET_DIR "/var/run/mqtt"
+#include "mqtt_usp.h"
 
 static mqtt_app_t app;
 
@@ -90,22 +89,11 @@ void _print_event(const char* const sig_name,
 }
 
 static void mqtt_create_socket_dir(void) {
-    int retval = -1;
-    struct stat sb;
-
-    when_true(stat(SOCKET_DIR, &sb) == 0 && S_ISDIR(sb.st_mode), exit);
-
-    SAH_TRACEZ_INFO(ME, "Socket directory [%s] does not exist. Attempting to create it...",
-                    SOCKET_DIR);
-    retval = mkdir(SOCKET_DIR, 0700);
-    if(retval != 0) {
-        SAH_TRACEZ_INFO(ME, "Failed to create directory. Make sure you have the right permissions");
+    if(amxp_dir_make(SOCKET_DIR, 0700) != 0) {
+        SAH_TRACEZ_INFO(ME, "Failed to create directory %s. Make sure you have the right permissions", SOCKET_DIR);
     } else {
-        SAH_TRACEZ_INFO(ME, "Successfully created directory");
+        SAH_TRACEZ_INFO(ME, "Successfully created directory %s", SOCKET_DIR);
     }
-
-exit:
-    return;
 }
 
 static void mqtt_init(amxd_dm_t* dm, amxo_parser_t* parser) {
@@ -118,6 +106,7 @@ static void mqtt_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     netmodel_initialize();
     mqtt_init_lib();
     mqtt_create_socket_dir();
+    mqtt_usp_setup_listen_socket(parser);
     mqtt_set_mqtt_event_handlers();
     amxo_connection_add(parser,
                         mqtt_ctrl_fd(),

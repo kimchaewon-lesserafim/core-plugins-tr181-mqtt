@@ -67,6 +67,6 @@ int test_mqtt_teardown(void** state);
 void test_can_create_client(void** state);
 void test_when_interface_down_do_not_connect_client(void** state);
 void test_when_interface_up_client_connected(void** state);
-void test_when_interface_down_client_diconnected(void** state);
+void test_when_interface_down_client_disconnected(void** state);
 
 #endif // __TEST_MQTT_CONNECT_DISCONNECT_H__

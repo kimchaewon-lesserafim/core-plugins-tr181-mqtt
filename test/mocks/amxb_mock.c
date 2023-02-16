@@ -101,8 +101,11 @@ static void test_add_tlv_mqtt_props(imtp_tlv_t* tlv_head) {
 
 int __wrap_amxb_listen(UNUSED amxb_bus_ctx_t** ctx,
                        UNUSED const char* uri) {
-    *ctx = calloc(1, sizeof(amxb_bus_ctx_t));
-    return 0;
+    int rv = mock_type(int);
+    if(rv == 0) {
+        *ctx = calloc(1, sizeof(amxb_bus_ctx_t));
+    }
+    return rv;
 }
 
 int __wrap_amxb_accept(UNUSED amxb_bus_ctx_t* listen_ctx,

@@ -99,8 +99,7 @@ int test_mqtt_setup(UNUSED void** state) {
     printf("PARSER MESSAGE = %s\n", amxc_string_get(&parser.msg, 0));
     assert_int_equal(retval, 0);
 
-    // handle_events();
-
+    will_return(__wrap_amxb_listen, -1); // setup direct pcb listen socket
     assert_int_equal(_mqtt_main(0, dm, &parser), 0);
 
     return 0;

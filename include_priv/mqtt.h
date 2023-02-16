@@ -72,6 +72,7 @@ extern "C"
 #include <amxc/amxc_macros.h>
 #include <amxj/amxj_variant.h>
 #include <amxp/amxp.h>
+#include <amxp/amxp_dir.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_object_event.h>
@@ -79,6 +80,7 @@ extern "C"
 #include <amxd/amxd_action.h>
 
 #include <amxb/amxb.h>
+#include <amxb/amxb_register.h>
 
 #include <amxo/amxo.h>
 #include <amxo/amxo_save.h>
@@ -93,6 +95,7 @@ extern "C"
 #define ITEMF_GRANTED_QOS "granted-qos"
 #define CON_LISTEN (AMXO_CUSTOM + 1)
 #define CON_ACCEPTED (AMXO_CUSTOM + 2)
+#define SOCKET_DIR "/var/run/mqtt"
 
 #define ME "mqtt_client"
 

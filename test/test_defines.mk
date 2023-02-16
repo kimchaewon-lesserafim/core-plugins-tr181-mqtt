@@ -64,7 +64,7 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 		  $(shell pkg-config --cflags cmocka) -pthread
 
 LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
-		   $(shell pkg-config --libs cmocka) -lamxc -lamxj -lamxp -lamxd -lamxo \
+		   $(shell pkg-config --libs cmocka) -lamxc -lamxj -lamxp -lamxd -lamxb -lamxo \
 		   -ldl -lpthread -limtp -lsahtrace -lm 
 
 LDFLAGS += -g $(addprefix $(WRAP_FUNC),$(MOCK_WRAP))

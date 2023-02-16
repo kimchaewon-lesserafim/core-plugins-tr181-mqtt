@@ -119,6 +119,7 @@ int test_mqtt_teardown(UNUSED void** state) {
 }
 
 void test_can_start_plugin(UNUSED void** state) {
+    will_return(__wrap_amxb_listen, -1); // setup direct pcb listen socket
     assert_int_equal(_mqtt_main(0, mock_get_dm(), &parser), 0);
 }
 

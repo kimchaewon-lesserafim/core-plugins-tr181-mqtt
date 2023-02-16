@@ -19,6 +19,13 @@ case $1 in
         $0 stop
         $0 start
         ;;
+    fail)
+        /etc/init.d/uspagent stop
+        /etc/init.d/tr181-localagent stop
+        /etc/init.d/tr181-mqtt start
+        /etc/init.d/tr181-localagent start
+        /etc/init.d/uspagent start
+        ;;
     log)
         echo "TODO log tr181 mqtt client"
         ;;

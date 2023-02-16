@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.9.5 - 2023-02-16(10:29:44 +0000)
+
+### Other
+
+- Add tr181-mqtt/tr181-localagent/uspagent into processmonitor
+- Setup direct pcb connection for tr181-localagent
+
 ## Release v2.9.4 - 2023-02-07(08:36:15 +0000)
 
 ### Other
