@@ -79,6 +79,7 @@ int main(void) {
         cmocka_unit_test(test_client_takes_mqtt5_properties),
         cmocka_unit_test(test_client_connect_with_user_properties),
         cmocka_unit_test(test_client_tls_connection),
+        cmocka_unit_test(test_client_tls_connection_insecure),
         cmocka_unit_test(test_client_tls_connection_invalid),
         cmocka_unit_test(test_client_connect_async),
     };

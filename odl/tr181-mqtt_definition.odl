@@ -191,6 +191,20 @@
             %persistent %protected string PrivateKey {
                 userflags %upc;
             }
+
+            /**
+                When doing TLS, check whether the BrokerAddress (Host) matches with the name inside the certificate.
+
+                WARNING:
+                  - only disable this when self signed certificate is used and the the BrokerAddress is set as an IP.
+                  - in all other cases this should always be enabled, 
+                  - otherwise it is impossible to guarantee that the host you are connecting to is not impersonating your server.  
+                  - i.e. makes it possible for a malicious third party to impersonate your server through DNS spoofing.
+             */
+            %persistent %protected bool CheckServerHostName {
+                userflags %upc;
+                default true;
+            }
         }
     }
 }

@@ -1,3 +1,9 @@
+tr181-mqtt (2.10.0) unstable; urgency=medium
+
+  * [PRPL] Make MSS work on prpl config
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 21 Feb 2023 15:45:01 +0000
+
 tr181-mqtt (2.9.5) unstable; urgency=medium
 
   * Add tr181-mqtt/tr181-localagent/uspagent into processmonitor

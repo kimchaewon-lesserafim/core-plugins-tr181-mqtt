@@ -431,6 +431,12 @@ int __wrap_mosquitto_tls_set(UNUSED struct mosquitto* mosq,
     return mock_type(int);
 }
 
+int __wrap_mosquitto_tls_insecure_set(struct mosquitto* mosq, bool value) {
+    check_expected_ptr(mosq);
+    check_expected(value);
+    return mock_type(int);
+}
+
 int __wrap_mosquitto_loop_misc(UNUSED struct mosquitto* mosq) {
     check_expected_ptr(mosq);
     return 0;

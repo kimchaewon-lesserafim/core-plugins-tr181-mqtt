@@ -124,7 +124,7 @@ void mqtt_client_interface_query_isup_cb(UNUSED const char* sig_name,
     client = (mqtt_client_t*) object->priv;
     when_null(client, exit);
 
-    isup = amxc_var_constcast(bool, data);
+    isup = amxc_var_dyncast(bool, data);
     if(isup) {
         SAH_TRACEZ_INFO(ME, "Interface %s of mqtt client is up, connect", client->interface.name);
         client->interface.isup = true;

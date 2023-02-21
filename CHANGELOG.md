@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.0 - 2023-02-21(15:45:00 +0000)
+
+### Other
+
+- [PRPL] Make MSS work on prpl config
+
 ## Release v2.9.5 - 2023-02-16(10:29:44 +0000)
 
 ### Other

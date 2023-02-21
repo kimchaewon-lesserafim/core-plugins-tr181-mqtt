@@ -96,6 +96,7 @@ int __wrap_mosquitto_username_pw_set(struct mosquitto* mosq, const char* usernam
 int __wrap_mosquitto_publish_v5(struct mosquitto* mosq, int* mid, const char* topic, int payloadlen, const void* payload, int qos, bool retain, const mosquitto_property* properties);
 int __wrap_mosquitto_topic_matches_sub(const char* sub, const char* topic, bool* result);
 int __wrap_mosquitto_tls_set(struct mosquitto* mosq, const char* cafile, const char* capath, const char* certfile, const char* keyfile, int (* pw_callback)(char* buf, int size, int rwflag, void* userdata));
+int __wrap_mosquitto_tls_insecure_set(struct mosquitto* mosq, bool value);
 int __wrap_mosquitto_loop_misc(struct mosquitto* mosq);
 int __wrap_mosquitto_send_connect(struct mosquitto* mosq);
 

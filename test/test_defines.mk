@@ -36,6 +36,7 @@ MOCK_WRAP = mosquitto_lib_init \
 			mosquitto_username_pw_set \
 			mosquitto_topic_matches_sub \
 			mosquitto_tls_set \
+			mosquitto_tls_insecure_set \
 			mosquitto_loop_misc \
 			mosquitto_send_connect \
 			imtp_connection_connect \

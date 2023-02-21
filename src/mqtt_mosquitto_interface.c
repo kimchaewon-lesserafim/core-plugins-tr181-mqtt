@@ -606,6 +606,7 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     const char* cafile = NULL;
     const char* certfile = NULL;
     const char* keyfile = NULL;
+    bool checkserverhostname = true;
 
     when_null(params, exit);
     when_null(con, exit);
@@ -613,6 +614,7 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     cafile = GET_CHAR(params, "CACertificate");
     certfile = GET_CHAR(params, "ClientCertificate");
     keyfile = GET_CHAR(params, "PrivateKey");
+    checkserverhostname = GET_BOOL(params, "CheckServerHostName");
 
     if((cafile != NULL) && !*cafile) {
         cafile = NULL;
@@ -629,6 +631,11 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
         keyfile = NULL;
     } else {
         SAH_TRACEZ_INFO(ME, "keyfile not empty %s", keyfile);
+    }
+
+    rv = mosquitto_tls_insecure_set((struct mosquitto*) con->lib_data, !checkserverhostname);
+    if(rv != MOSQ_ERR_SUCCESS) {
+        SAH_TRACEZ_ERROR(ME, "tls insecure set: Error: %s", mosquitto_strerror(rv));
     }
 
     rv = mosquitto_tls_set((struct mosquitto*) con->lib_data,
