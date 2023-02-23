@@ -528,10 +528,12 @@ void _mqtt_client_disabled(UNUSED const char* const sig_name,
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
     mqtt_client_t* client = object->priv;
     amxc_var_t params;
+
+    amxc_var_init(&params);
+
     when_null(client, exit);
     when_not_null(client->con_retry_timer, exit);
 
-    amxc_var_init(&params);
     amxd_object_get_params(object, &params, amxd_dm_access_protected);
     when_false(GET_BOOL(&params, "Enable"), exit);
     if((!client->interface.name) || (client->interface.isup)) {
@@ -550,4 +552,16 @@ void _mqtt_client_added(UNUSED const char* const sig_name,
     object = amxd_object_get_instance(object, NULL, GET_UINT32(data, "index"));
     mqtt_client_update(object);
     mqtt_client_connect(object);
+}
+
+void _mqtt_client_auto_reconnect(UNUSED const char* const sig_name,
+                                 const amxc_var_t* const data,
+                                 UNUSED void* const priv) {
+    amxd_dm_t* dm = mqtt_get_dm();
+    amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
+    if(amxd_object_get_value(bool, object, "Enable", NULL)) {
+        SAH_TRACEZ_INFO(ME, "MQTT.Client. parameters changed, reconnecting automatically");
+        mqtt_client_disconnect(object);
+        mqtt_client_connect(object);
+    }
 }

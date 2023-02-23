@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.1 - 2023-02-23(09:25:11 +0000)
+
+### Changes
+
+- [USP] Redirection to Management Broker without the need of ForceReconnect() command
+
 ## Release v2.10.0 - 2023-02-21(15:45:00 +0000)
 
 ### Other

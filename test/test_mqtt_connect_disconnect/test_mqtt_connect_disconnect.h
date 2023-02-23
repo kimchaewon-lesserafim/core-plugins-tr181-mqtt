@@ -79,5 +79,6 @@ void test_client_tls_connection(void** state);
 void test_client_tls_connection_insecure(void** state);
 void test_client_tls_connection_invalid(void** state);
 void test_client_connect_async(void** state);
+void test_client_auto_reconnect_on_change(void** state);
 
 #endif // __TEST_MQTT_CONNECT_DISCONNECT_H__

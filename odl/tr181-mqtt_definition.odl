@@ -220,6 +220,17 @@
         filter 'path matches "MQTT\.Client\.[0-9]+\.$" &&
                 (parameters.Status.to == "Disabled" || parameters.Status.to == "Error")';
 
+    on event "dm:object-changed" call mqtt_client_auto_reconnect
+        filter 'path matches "MQTT\.Client\.[0-9]+\.$" &&
+                (contains("parameters.BrokerAddress") ||
+                 contains("parameters.BrokerPort") ||
+                 contains("parameters.TransportProtocol") ||
+                 contains("parameters.ProtocolVersion") ||
+                 contains("parameters.WillMessageExpiryInterval") ||
+                 contains("parameters.Username") ||
+                 contains("parameters.Password")) &&
+                !(contains("parameters.Enable"))';
+
     on event "dm:instance-added" call mqtt_client_added
         filter 'path == "MQTT.Client." &&
                 parameters.Enable == true';
