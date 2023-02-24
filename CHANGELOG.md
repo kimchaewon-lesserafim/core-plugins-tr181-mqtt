@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.2 - 2023-02-24(11:42:13 +0000)
+
+### Other
+
+- [MQTT] Remove protected attribute from Interface parameter
+
 ## Release v2.10.1 - 2023-02-23(09:25:11 +0000)
 
 ### Changes
