@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.3 - 2023-02-28(07:11:31 +0000)
+
+### Fixes
+
+- [V12] [USP] GET Message Object = Device. - Retry mechanism is not working
+
 ## Release v2.10.2 - 2023-02-24(11:42:13 +0000)
 
 ### Other

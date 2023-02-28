@@ -320,18 +320,16 @@ static void mqtt_client_connect(amxd_object_t* object) {
         } else {
             clean_session = GET_BOOL(&params, "CleanSession");
         }
-        if(client->con != NULL) {
-            // remove object pointer from connection object
-            client->con->client_inst = NULL;
-        }
-        if(mqtt_new(&(client)->con,
-                    GET_CHAR(&params, "ClientID"),
-                    clean_session,
-                    proto_version,
-                    object) != 0) {
-            SAH_TRACEZ_INFO(ME, "New MQTT client is misconfigured");
-            mqtt_client_update_status(object, "Error_Misconfigured");
-            goto exit1;
+        if(client->con == NULL) {
+            if(mqtt_new(&(client)->con,
+                        GET_CHAR(&params, "ClientID"),
+                        clean_session,
+                        proto_version,
+                        object) != 0) {
+                SAH_TRACEZ_INFO(ME, "New MQTT client is misconfigured");
+                mqtt_client_update_status(object, "Error_Misconfigured");
+                goto exit1;
+            }
         }
         if(strcmp(GET_CHAR(&params, "TransportProtocol"), "TLS") == 0) {
             SAH_TRACEZ_INFO(ME, "Setting up TLS encryption");
@@ -492,6 +490,13 @@ static void mqtt_client_start_connection_retry(amxd_object_t* object) {
 exit:
     return;
 }
+
+static void reconnect_after_ev_loop(amxp_timer_t* timer, void* priv) {
+    amxd_object_t* object = (amxd_object_t*) priv;
+    mqtt_client_connect(object);
+    amxp_timer_delete(&timer);
+}
+
 void _mqtt_start(UNUSED const char* const sig_name,
                  UNUSED const amxc_var_t* const data,
                  UNUSED void* const priv) {
@@ -561,7 +566,11 @@ void _mqtt_client_auto_reconnect(UNUSED const char* const sig_name,
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
     if(amxd_object_get_value(bool, object, "Enable", NULL)) {
         SAH_TRACEZ_INFO(ME, "MQTT.Client. parameters changed, reconnecting automatically");
+        amxp_timer_t* reconnect_timer = NULL;
+        amxp_timer_new(&reconnect_timer, reconnect_after_ev_loop, object);
+
         mqtt_client_disconnect(object);
-        mqtt_client_connect(object);
+        // Reconnect after passing through event loop to make sure memory is freed
+        amxp_timer_start(reconnect_timer, 1);
     }
 }

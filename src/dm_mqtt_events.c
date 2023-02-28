@@ -257,6 +257,7 @@ static void mqtt_client_disconnected(mqtt_con_t* con,
                                      UNUSED mqtt_item_t* item) {
     amxd_object_t* object = (amxd_object_t*) con->client_inst;
     mqtt_client_t* client = NULL;
+    bool clean_session = false;
     amxc_var_t params;
     amxd_trans_t trans;
 
@@ -274,26 +275,20 @@ static void mqtt_client_disconnected(mqtt_con_t* con,
 
         amxd_object_get_params(object, &params, amxd_dm_access_protected);
         if(strcmp(GET_CHAR(&params, "ProtocolVersion"), "5.0") == 0) {
-            if(GET_BOOL(&params, "CleanStart")) {
-                mqtt_client_for_all(object,
-                                    "Subscription.[Status == 'Subscribed'].",
-                                    mqtt_client_sub_reset,
-                                    &trans);
-            }
+            clean_session = GET_BOOL(&params, "CleanStart");
         } else {
-            if(GET_BOOL(&params, "CleanSession")) {
-                mqtt_client_for_all(object,
-                                    "Subscription.[Status == 'Subscribed'].",
-                                    mqtt_client_sub_reset,
-                                    &trans);
-            }
+            clean_session = GET_BOOL(&params, "CleanSession");
         }
-
+        if(clean_session) {
+            mqtt_client_for_all(object,
+                                "Subscription.[Status == 'Subscribed'].",
+                                mqtt_client_sub_reset,
+                                &trans);
+            client->con = NULL;
+            mqtt_delete(&con);
+        }
         amxd_trans_apply(&trans, mqtt_get_dm());
-        client->con = NULL;
     }
-
-    mqtt_delete(&con);
 
     amxp_sigmngr_emit_signal(NULL, "mqtt:disconnected", NULL);
 
