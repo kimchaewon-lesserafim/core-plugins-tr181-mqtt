@@ -1,3 +1,9 @@
+tr181-mqtt (2.10.4) unstable; urgency=medium
+
+  * [Config] enable configurable coredump generation
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 09 Mar 2023 09:19:15 +0000
+
 tr181-mqtt (2.10.3) unstable; urgency=medium
 
   * [V12] [USP] GET Message Object = Device. - Retry mechanism is not working
