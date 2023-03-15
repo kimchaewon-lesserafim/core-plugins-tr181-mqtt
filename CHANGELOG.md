@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.11.0 - 2023-03-15(11:29:22 +0000)
+
+### Other
+
+- Exposure of Device.MQTT.Client. instances for both Uber/BDD/Lansec and USP
+
 ## Release v2.10.4 - 2023-03-09(09:19:15 +0000)
 
 ### Other

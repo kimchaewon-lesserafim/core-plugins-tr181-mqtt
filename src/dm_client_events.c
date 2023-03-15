@@ -574,3 +574,20 @@ void _mqtt_client_auto_reconnect(UNUSED const char* const sig_name,
         amxp_timer_start(reconnect_timer, 1);
     }
 }
+void _mqtt_client_force_reconnect(UNUSED const char* const sig_name,
+                                  const amxc_var_t* const data,
+                                  UNUSED void* const priv) {
+    amxd_dm_t* dm = mqtt_get_dm();
+    amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
+    if(amxd_object_get_value(bool, object, "ForceReconnect", NULL)) {
+        SAH_TRACEZ_WARNING(ME, "MQTT.Client.%s.ForceReconnect()",
+                           amxd_object_get_name(object, 0));
+        amxd_trans_t trans;
+        _Client_ForceReconnect(object, NULL, NULL, NULL);
+        amxd_trans_init(&trans);
+        amxd_trans_select_object(&trans, object);
+        amxd_trans_set_value(bool, &trans, "ForceReconnect", false);
+        amxd_trans_apply(&trans, mqtt_get_dm());
+        amxd_trans_clean(&trans);
+    }
+}

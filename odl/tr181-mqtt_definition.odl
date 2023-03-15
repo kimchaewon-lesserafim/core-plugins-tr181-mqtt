@@ -105,7 +105,25 @@
                 default 0;
             }
 
+            /**
+             * TR181-CWMP datamodel
+             * Disconnects the MQTT client from the MQTT broker and reconnects it again (toggle connection). It is only effective if the MQTT client is currently connected to the MQTT broker (Parameter Status is Connected).
+             * If the MQTT client is in a different state, the parameter has no effect.
+             * This action parameter may be used to immediately apply changes in the MQTT connection settings.
+             * When read, this parameter returns false, regardless of the actual value.
+             * @version 1.0
+             */
+            bool ForceReconnect;
+
+            /**
+             * USP datamodel
+             * Disconnects the MQTT client from the MQTT broker and reconnects it again (toggle connection). It is only effective if the MQTT client is currently connected to the MQTT broker (Parameter Status is Connected).
+             * If the MQTT client is in a different state, the command has no effect.
+             * This command may be used to immediately apply changes in the MQTT connection settings.
+             * @version 1.0
+             */
             void ForceReconnect();
+
             %protected void publish(%in %mandatory %strict string topic, %in %mandatory %strict string payload);
 
             /**
@@ -230,6 +248,10 @@
                  contains("parameters.Username") ||
                  contains("parameters.Password")) &&
                 !(contains("parameters.Enable"))';
+
+    on event "dm:object-changed" call mqtt_client_force_reconnect
+        filter 'path matches "MQTT\.Client\.[0-9]+\.$" &&
+                contains("parameters.ForceReconnect")';
 
     on event "dm:instance-added" call mqtt_client_added
         filter 'path == "MQTT.Client." &&

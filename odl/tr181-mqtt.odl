@@ -10,7 +10,7 @@
 
     // Other options
     sahtrace = {
-        type = "syslog",
+        type = "auto",
         level = 200
     };
     trace-zones = {"mqtt_client" = 200, "imtp" = 200};
