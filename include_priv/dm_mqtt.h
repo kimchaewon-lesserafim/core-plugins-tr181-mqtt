@@ -65,6 +65,8 @@ extern "C"
 {
 #endif
 
+#include "mqtt_interface.h"
+
 // Action handlers
 
 amxd_status_t _mqtt_instance_is_valid(amxd_object_t* object,
@@ -176,6 +178,8 @@ void PRIVATE mqtt_reconnect_cb(const char* const sig_name,
 void PRIVATE mqtt_client_interface_query_isup_cb(const char* sig_name,
                                                  const amxc_var_t* data,
                                                  void* priv);
+
+void PRIVATE mqtt_client_force_reconnect_failed(mqtt_client_t* client);
 
 #ifdef __cplusplus
 }

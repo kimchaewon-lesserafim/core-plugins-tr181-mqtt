@@ -223,6 +223,13 @@
                 userflags %upc;
                 default true;
             }
+
+            /**
+             * Retransmission strategy to resolve BrokerAddress, comma separated list, expressed in milliseconds.
+             * Every value expresses the interval since the previous transmission.
+             * @version 1.0
+             */
+            %persistent %protected csv_string RetransmissionStrategy = "2000,4000,8000,16000,32000,64000";
         }
     }
 }

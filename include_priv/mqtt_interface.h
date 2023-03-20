@@ -66,9 +66,11 @@ extern "C"
 {
 #endif
 
+#include <ares.h>
+#include <imtp/imtp_connection.h>
+
 #include "mqtt.h"
 #include "netmodel/client.h"
-#include <imtp/imtp_connection.h>
 
 /******************************************************************************
    START OF HACK
@@ -144,6 +146,16 @@ typedef struct _mqtt_client_interface_t {
     netmodel_query_t* query_isup;
 } mqtt_client_interface_t;
 
+typedef struct _dns_query {
+    ares_channel channel;
+    struct ares_options options;
+    int optmask;
+    int socket_fd;
+    amxp_timer_t* retransmission;
+    amxc_var_t intervals;
+    amxc_var_t* interval;
+} dns_query_t;
+
 /* Created when a client connects to a broker through the mqtt client */
 typedef struct _mqtt_client {
     mqtt_con_t* con;
@@ -154,6 +166,7 @@ typedef struct _mqtt_client {
     amxp_timer_t* con_retry_timer;  // timer to track when a reconnect should be tried
     uint32_t nbr_con_retries;
     mqtt_client_interface_t interface;
+    dns_query_t dns_query;          // Used to keep track of things related to the dns lookup of the BrokerAddress
 } mqtt_client_t;
 
 typedef struct _mqtt_imtp {

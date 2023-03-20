@@ -66,6 +66,7 @@
 #include "dm_mqtt.h"
 #include "mqtt_interface.h"
 #include "mqtt_imtp.h"
+#include "mqtt_dns.h"
 
 amxd_status_t _mqtt_instance_is_valid(amxd_object_t* object,
                                       UNUSED amxd_param_t* param,
@@ -140,6 +141,7 @@ amxd_status_t _mqtt_instance_cleanup(amxd_object_t* object,
         mqtt_imtp_connections_clean(client);
 
         amxp_timer_delete(&client->con_retry_timer);
+        mqtt_dns_clean(&client->dns_query, true);
         free(client);
         object->priv = NULL;
     }

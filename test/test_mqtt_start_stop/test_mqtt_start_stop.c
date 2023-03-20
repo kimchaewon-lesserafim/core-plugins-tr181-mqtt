@@ -100,7 +100,6 @@ int test_mqtt_setup(UNUSED void** state) {
     assert_non_null(root_obj);
 
     retval = amxo_parser_parse_file(&parser, odl_defs, root_obj);
-    printf("PARSER MESSAGE = %s\n", amxc_string_get(&parser.msg, 0));
     assert_int_equal(retval, 0);
 
     handle_events();

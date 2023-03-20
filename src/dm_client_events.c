@@ -71,44 +71,12 @@
 #include "dm_mqtt.h"
 #include "dm_mqtt_utilities.h"
 #include "mqtt_interface.h"
+#include "mqtt_dns.h"
 
 static void mqtt_client_start_connection_retry(amxd_object_t* object);
 static void mqtt_client_update(amxd_object_t* object);
 static void mqtt_client_disconnect(amxd_object_t* object);
 static void mqtt_client_connect(amxd_object_t* object);
-static void mqtt_client_force_reconnect_failed(mqtt_client_t* client);
-
-/* Sets the user properties for the CONNECT packet */
-static void mqtt_connect_user_props(amxc_var_t* props, amxd_object_t* object) {
-    const char* search_path = "UserProperty.[PacketType matches '(^.*,{1}|^)CONNECT(,{1}.*$|$)'].";
-    amxd_status_t status = amxd_status_unknown_error;
-    amxc_llist_t paths_list;
-    SAH_TRACEZ_INFO(ME, "Adding mqtt user properties for CONNECT");
-
-    amxc_llist_init(&paths_list);
-    status = amxd_object_resolve_pathf(object, &paths_list, "%s", search_path);
-    when_failed(status, exit);
-
-    amxc_var_set_type(props, AMXC_VAR_ID_HTABLE);
-
-    amxc_llist_iterate(it, &paths_list) {
-        amxd_object_t* prop_object = NULL;
-        amxc_string_t* path = amxc_string_from_llist_it(it);
-        amxc_var_t params;
-
-        amxc_var_init(&params);
-        prop_object = amxd_dm_findf(mqtt_get_dm(), "%s", amxc_string_get(path, 0));
-        amxd_object_get_params(prop_object, &params, amxd_dm_access_protected);
-        amxc_var_add_key(cstring_t, props, GET_CHAR(&params, "Name"), GET_CHAR(&params, "Value"));
-
-        SAH_TRACEZ_INFO(ME, "Adding user property with name %s and value %s in connect message",
-                        GET_CHAR(&params, "Name"), GET_CHAR(&params, "Value"));
-        amxc_var_clean(&params);
-    }
-
-exit:
-    amxc_llist_clean(&paths_list, amxc_string_list_it_free);
-}
 
 void mqtt_client_interface_query_isup_cb(UNUSED const char* sig_name,
                                          const amxc_var_t* data,
@@ -241,12 +209,6 @@ exit:
     return retval;
 }
 
-static void mqtt_client_force_reconnect_failed(mqtt_client_t* client) {
-    SAH_TRACEZ_INFO(ME, "ForceReconnect failed");
-    amxd_function_deferred_done(client->reconnect_id, amxd_status_unknown_error, NULL, NULL);
-    client->reconnect_busy = false;
-}
-
 /* This function is called for each client that is enabled in the datamodel. The passed object
  * is an MQTT.Client.{i} object. The object's private data will point to an mqtt_client_t struct
  * which is allocated in this function.
@@ -268,7 +230,6 @@ static void mqtt_client_update(amxd_object_t* object) {
         goto exit;
     }
 
-
     if(mqtt_client_new(object, &params, &client) != 0) {
         SAH_TRACEZ_ERROR(ME, "Error creating new mqtt client");
         goto exit;
@@ -285,8 +246,10 @@ exit:
 
 static void mqtt_client_connect(amxd_object_t* object) {
     char* status = NULL;
-    int retval = -1;
     mqtt_client_t* client = NULL;
+    amxc_var_t params;
+
+    amxc_var_init(&params);
 
     when_null(object, exit);
     client = (mqtt_client_t*) object->priv;
@@ -303,15 +266,7 @@ static void mqtt_client_connect(amxd_object_t* object) {
         SAH_TRACEZ_INFO(ME, "Connecting client");
         bool clean_session = false;
         const char* proto_version = NULL;
-        amxd_param_t* passwd_param = NULL;
-        const char* passwd = NULL;
-        amxc_var_t params;
-        amxc_var_t props;
 
-        amxc_var_init(&params);
-        amxc_var_init(&props);
-
-        mqtt_connect_user_props(&props, object);
         amxd_object_get_params(object, &params, amxd_dm_access_protected);
 
         proto_version = GET_CHAR(&params, "ProtocolVersion");
@@ -328,7 +283,7 @@ static void mqtt_client_connect(amxd_object_t* object) {
                         object) != 0) {
                 SAH_TRACEZ_INFO(ME, "New MQTT client is misconfigured");
                 mqtt_client_update_status(object, "Error_Misconfigured");
-                goto exit1;
+                goto exit;
             }
         }
         if(strcmp(GET_CHAR(&params, "TransportProtocol"), "TLS") == 0) {
@@ -336,34 +291,14 @@ static void mqtt_client_connect(amxd_object_t* object) {
             if(mqtt_tls_setup(client->con, &params) != 0) {
                 SAH_TRACEZ_ERROR(ME, "Could not setup TLS encryption");
                 mqtt_client_update_status(object, "Error_Misconfigured");
-                goto exit1;
+                goto exit;
             }
         }
-        passwd_param = amxd_object_get_param_def(object, "Password");
-        passwd = amxc_var_constcast(cstring_t, &passwd_param->value);
-        mqtt_client_update_status(object, "Connecting");
-        retval = mqtt_connect(client->con,
-                              GET_CHAR(&params, "BrokerAddress"),
-                              GET_UINT32(&params, "BrokerPort"),
-                              GET_UINT32(&params, "KeepAliveTime"),
-                              GET_CHAR(&params, "Username"),
-                              passwd,
-                              proto_version,
-                              GET_UINT32(&params, "TcpSendMem"),
-                              &props);
-        if(retval != 0) {
-            SAH_TRACEZ_ERROR(ME, "Error during mqtt_connect");
-            mqtt_client_update_status(object, "Error");
-            if(client->reconnect_busy) {
-                mqtt_client_force_reconnect_failed(client);
-            }
-            mqtt_delete(&(client)->con);
-        }
-exit1:
-        amxc_var_clean(&props);
-        amxc_var_clean(&params);
+        mqtt_dns_resolve(object);
     }
+
 exit:
+    amxc_var_clean(&params);
     free(status);
 }
 

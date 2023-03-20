@@ -115,7 +115,6 @@ int test_mqtt_setup(UNUSED void** state) {
     amxo_resolver_ftab_add(&parser, "print_event", AMXO_FUNC(_print_event));
 
     retval = amxo_parser_parse_file(&parser, odl_defs, root_obj);
-    printf("PARSER MESSAGE = %s\n", amxc_string_get(&parser.msg, 0));
     assert_int_equal(retval, 0);
 
     handle_events();

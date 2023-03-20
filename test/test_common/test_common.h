@@ -62,6 +62,7 @@
 #define __TEST_COMMON_H__
 
 void read_sigalrm(void);
+void capture_sigalrm(void);
 void handle_events(void);
 
 #endif // __TEST_COMMON_H__

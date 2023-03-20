@@ -30,18 +30,18 @@ CFLAGS += -Wall -Wextra \
 ifeq ($(CC_NAME),g++)
     CFLAGS += -std=c++2a
 else
-	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=c11
+	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=gnu11
 endif
 
 LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC
 LDFLAGS += $(shell pkg-config --libs libmosquitto) \
-           -lamxc -lamxj -lamxp -lamxd -lamxo -lamxb -limtp -lsahtrace -lnetmodel -lm
+           -lamxc -lamxj -lamxp -lamxd -lamxo -lamxb -limtp -lsahtrace -lnetmodel -lm -lcares
 
 # targets
 all: $(TARGET_SO) $(TARGET_A)
 
 $(TARGET_SO): $(OBJECTS)
-	$(CC) -Wl,-soname,$(COMPONENT).so -o $@ $(OBJECTS) $(LDFLAGS)
+	$(CC) -Wl,-rpath=/usr/local/lib/,-soname,$(COMPONENT).so -o $@ $(OBJECTS) $(LDFLAGS)
 
 $(TARGET_A): $(OBJECTS)
 	$(AR) rcs $(@) $^

@@ -67,6 +67,8 @@
 
 #include "test_common.h"
 
+static int sfd;
+
 void read_sigalrm(void) {
     sigset_t mask;
     int sfd;
@@ -88,6 +90,17 @@ void read_sigalrm(void) {
         printf("Read unexpected signal\n");
         fflush(stdout);
     }
+}
+
+void capture_sigalrm(void) {
+    sigset_t mask;
+
+    sigemptyset(&mask);
+    sigaddset(&mask, SIGALRM);
+
+    sigprocmask(SIG_BLOCK, &mask, NULL);
+
+    sfd = signalfd(-1, &mask, 0);
 }
 
 void handle_events(void) {

@@ -85,6 +85,9 @@ extern "C"
 #include <amxo/amxo.h>
 #include <amxo/amxo_save.h>
 
+#include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
+
 #define ITEMF_TYPE        "type"
 #define ITEMF_MSG_ID      "message-id"
 #define ITEMF_PROPS       "properties"

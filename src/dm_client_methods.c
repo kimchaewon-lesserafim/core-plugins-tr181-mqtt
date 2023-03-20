@@ -125,12 +125,13 @@ amxd_status_t _Client_CreateListenSocket(amxd_object_t* object,
                                          amxc_var_t* args,
                                          UNUSED amxc_var_t* ret) {
     amxd_status_t status = amxd_status_unknown_error;
-    const char* uri = NULL;
+    const char* uri = GET_CHAR(args, "uri");
     mqtt_client_t* client = NULL;
     mqtt_imtp_t* imtp = NULL;
     amxc_var_t* receiver_types = NULL;
     int retval = -1;
 
+    SAH_TRACEZ_INFO(ME, "CreateListenSocket is called for uri: %s", uri);
     when_null(object, exit);
 
     if(object->priv == NULL) {
@@ -146,7 +147,6 @@ amxd_status_t _Client_CreateListenSocket(amxd_object_t* object,
     imtp->client = client;
     amxc_llist_append(&client->imtp_cons, &imtp->it);
 
-    uri = GET_CHAR(args, "uri");
     receiver_types = GET_ARG(args, "receiver_types");
     if(receiver_types != NULL) {
         imtp->receiver_types = amxc_var_dyncast(cstring_t, receiver_types);
@@ -155,6 +155,7 @@ amxd_status_t _Client_CreateListenSocket(amxd_object_t* object,
     retval = amxb_listen(&imtp->listen_ctx, uri);
     when_failed(retval, exit);
 
+    SAH_TRACEZ_INFO(ME, "Start listening for connections on fd %d", amxb_get_fd(imtp->listen_ctx));
     amxo_connection_add(mqtt_get_parser(),
                         amxb_get_fd(imtp->listen_ctx),
                         mqtt_imtp_connection_accept,
@@ -201,4 +202,10 @@ exit:
     amxd_trans_clean(&trans);
 
     return status;
+}
+
+void mqtt_client_force_reconnect_failed(mqtt_client_t* client) {
+    SAH_TRACEZ_INFO(ME, "ForceReconnect failed");
+    amxd_function_deferred_done(client->reconnect_id, amxd_status_unknown_error, NULL, NULL);
+    client->reconnect_busy = false;
 }

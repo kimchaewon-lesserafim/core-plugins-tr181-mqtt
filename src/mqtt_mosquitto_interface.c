@@ -689,6 +689,7 @@ int mqtt_connect(mqtt_con_t* con,
         }
     }
 
+    SAH_TRACEZ_INFO(ME, "Connect to broker on %s:%d", host, port);
     rv = mosquitto_connect_bind_async_v5(mosq, host, port, keepalive, NULL, proplist);
 
     con->mqtt_fd = mosquitto_socket(mosq);

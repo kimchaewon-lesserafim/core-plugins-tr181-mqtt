@@ -151,6 +151,7 @@ int test_mqtt_setup(UNUSED void** state) {
 
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
 
+    capture_sigalrm();
     handle_events();
 
     will_return(__wrap_amxb_listen, -1); // setup direct pcb listen socket

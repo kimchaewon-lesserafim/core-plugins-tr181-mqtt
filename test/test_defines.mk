@@ -52,8 +52,14 @@ MOCK_WRAP = mosquitto_lib_init \
 			netmodel_cleanup \
 			netmodel_openQuery_isUp \
 			netmodel_closeQuery \
-			getsockopt
-  
+			getsockopt \
+			ares_library_init \
+			ares_library_cleanup \
+			ares_init_options \
+			ares_destroy \
+			ares_process_fd \
+			ares_gethostbyname \
+			inet_ntoa
 
 
 WRAP_FUNC=-Wl,--wrap=

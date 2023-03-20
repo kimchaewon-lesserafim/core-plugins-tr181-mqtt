@@ -73,6 +73,7 @@
 #include "mqtt_interface.h"
 #include "mqtt_imtp.h"
 #include "mqtt_usp.h"
+#include "mqtt_dns.h"
 
 static mqtt_app_t app;
 
@@ -105,6 +106,7 @@ static void mqtt_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     app.msg_id = 0;
     netmodel_initialize();
     mqtt_init_lib();
+    mqtt_dns_lib_init();
     mqtt_create_socket_dir();
     mqtt_usp_setup_listen_socket(parser);
     mqtt_set_mqtt_event_handlers();
@@ -118,6 +120,7 @@ static void mqtt_init(amxd_dm_t* dm, amxo_parser_t* parser) {
 }
 
 static void mqtt_exit(UNUSED amxd_dm_t* dm, UNUSED amxo_parser_t* parser) {
+    mqtt_dns_lib_clean();
     mqtt_cleanup_lib();
     netmodel_cleanup();
     app.dm = NULL;
