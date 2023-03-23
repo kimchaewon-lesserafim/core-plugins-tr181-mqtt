@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.0 - 2023-03-23(15:23:05 +0000)
+
+### Other
+
+- Use sah_libc-ares instead of opensource_c-ares
+
 ## Release v2.11.1 - 2023-03-20(11:28:58 +0000)
 
 ### Fixes
