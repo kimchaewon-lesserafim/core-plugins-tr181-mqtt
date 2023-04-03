@@ -71,12 +71,9 @@
 #include "dm_mqtt.h"
 #include "dm_mqtt_utilities.h"
 #include "mqtt_interface.h"
-#include "mqtt_dns.h"
+#include "mqtt_client_connect.h"
 
-static void mqtt_client_start_connection_retry(amxd_object_t* object);
 static void mqtt_client_update(amxd_object_t* object);
-static void mqtt_client_disconnect(amxd_object_t* object);
-static void mqtt_client_connect(amxd_object_t* object);
 
 void mqtt_client_interface_query_isup_cb(UNUSED const char* sig_name,
                                          const amxc_var_t* data,
@@ -244,192 +241,12 @@ exit:
     amxc_var_clean(&params);
 }
 
-static void mqtt_client_connect(amxd_object_t* object) {
-    char* status = NULL;
-    mqtt_client_t* client = NULL;
-    amxc_var_t params;
-
-    amxc_var_init(&params);
-
-    when_null(object, exit);
-    client = (mqtt_client_t*) object->priv;
-    when_null(client, exit);
-
-    SAH_TRACEZ_INFO(ME, "mqtt client connect");
-
-    status = amxd_object_get_value(cstring_t, object, "Status", NULL);
-    if((strcmp(status, "Connecting") == 0) ||
-       (strcmp(status, "Connected") == 0)) {
-        goto exit;
-    }
-    if((!client->interface.name) || (client->interface.isup)) {
-        SAH_TRACEZ_INFO(ME, "Connecting client");
-        bool clean_session = false;
-        const char* proto_version = NULL;
-
-        amxd_object_get_params(object, &params, amxd_dm_access_protected);
-
-        proto_version = GET_CHAR(&params, "ProtocolVersion");
-        if(strcmp(proto_version, "5.0") == 0) {
-            clean_session = GET_BOOL(&params, "CleanStart");
-        } else {
-            clean_session = GET_BOOL(&params, "CleanSession");
-        }
-        if(client->con == NULL) {
-            if(mqtt_new(&(client)->con,
-                        GET_CHAR(&params, "ClientID"),
-                        clean_session,
-                        proto_version,
-                        object) != 0) {
-                SAH_TRACEZ_INFO(ME, "New MQTT client is misconfigured");
-                mqtt_client_update_status(object, "Error_Misconfigured");
-                goto exit;
-            }
-        }
-        if(strcmp(GET_CHAR(&params, "TransportProtocol"), "TLS") == 0) {
-            SAH_TRACEZ_INFO(ME, "Setting up TLS encryption");
-            if(mqtt_tls_setup(client->con, &params) != 0) {
-                SAH_TRACEZ_ERROR(ME, "Could not setup TLS encryption");
-                mqtt_client_update_status(object, "Error_Misconfigured");
-                goto exit;
-            }
-        }
-        mqtt_dns_resolve(object);
-    }
-
-exit:
-    amxc_var_clean(&params);
-    free(status);
-}
-
-static void mqtt_client_disconnect(amxd_object_t* object) {
-    SAH_TRACEZ_INFO(ME, "Execute client disconnect");
-    mqtt_client_t* client = NULL;
-
-    when_null(object, exit);
-    client = (mqtt_client_t*) object->priv;
-
-    if((client == NULL) || (client->con == NULL)) {
-        mqtt_client_update_status(object, "Error");
-        goto exit;
-    }
-
-    if(mqtt_disconnect(client->con, 0) == 0) {
-        SAH_TRACEZ_INFO(ME, "Client disconnected");
-        mqtt_client_update_status(object, "Disabled");
-        if(client->con->misc_timer != NULL) {
-            amxp_timer_delete(&client->con->misc_timer);
-            client->con->misc_timer = NULL;
-        }
-    } else {
-        SAH_TRACEZ_ERROR(ME, "Error during mqtt_disconnect");
-        mqtt_client_update_status(object, "Error");
-    }
-exit:
-    return;
-}
-
 static int mqtt_client_start(UNUSED amxd_object_t* clients,
                              amxd_object_t* client,
                              UNUSED void* priv) {
     mqtt_client_update(client);
     mqtt_client_connect(client);
     return 0;
-}
-
-static int mqtt_client_get_reconnect_retry_time(uint32_t* reconnect_time,
-                                                amxd_object_t* object) {
-    int retval = -1;
-    uint32_t retry_time = 0;
-    uint32_t interval_multiplier = 0;
-    uint32_t max_wait_interval = 0;
-    uint32_t min = 0;
-    uint32_t max = 0;
-    mqtt_client_t* client = NULL;
-    amxc_var_t params;
-
-    when_null(object, exit);
-    client = (mqtt_client_t*) object->priv;
-
-    amxc_var_init(&params);
-    amxd_object_get_params(object, &params, amxd_dm_access_protected);
-    retry_time = GET_UINT32(&params, "ConnectRetryTime");
-    interval_multiplier = GET_UINT32(&params, "ConnectRetryIntervalMultiplier");
-    max_wait_interval = GET_UINT32(&params, "ConnectRetryMaxInterval");
-
-    /*
-       reconnect_time : [retry_time*(interval_multipler/1000)^nbr_con_retries,
-                         retry_time*(interval_multiplier/1000)^nbr_con_retries+1]
-     */
-    min = retry_time * powf(interval_multiplier / 1000.0f, client->nbr_con_retries);
-    max = retry_time * powf(interval_multiplier / 1000.0f, client->nbr_con_retries + 1);
-
-    if(max < max_wait_interval) {
-        client->nbr_con_retries++;
-    } else {
-        max = max_wait_interval;
-    }
-    if(max > min) {
-        *reconnect_time = (rand() % (max - min)) + min;
-    } else {
-        *reconnect_time = max;
-    }
-    SAH_TRACEZ_INFO(ME, "Client timer values: reconnect_time %d nb_retries %d Min %d"
-                    " Max %d ConnectRetryTime %d ConnectRetryIntervalMultiplier %d"
-                    " ConnectRetryMaxInterval %d",
-                    *reconnect_time, client->nbr_con_retries, min, max,
-                    retry_time, interval_multiplier, max_wait_interval);
-    retval = 0;
-exit:
-    amxc_var_clean(&params);
-    return retval;
-}
-
-static void mqtt_client_connect_retry_cb(UNUSED amxp_timer_t* timer, void* priv) {
-    amxd_object_t* object = (amxd_object_t*) priv;
-    mqtt_client_t* client = (mqtt_client_t*) object->priv;
-    when_null(client, exit);
-    SAH_TRACEZ_INFO(ME, "Timer connect retry handler called");
-    amxp_timer_delete(&client->con_retry_timer);
-    client->con_retry_timer = NULL;
-    mqtt_client_connect(object);
-exit:
-    return;
-}
-
-static void mqtt_client_reset_connection_retry(amxd_object_t* object) {
-    when_null(object, exit);
-    mqtt_client_t* client = (mqtt_client_t*) object->priv;
-    when_null(client, exit);
-    SAH_TRACEZ_INFO(ME, "Reset connect retry timer");
-    client->nbr_con_retries = 0;
-    amxp_timer_delete(&client->con_retry_timer);
-    client->con_retry_timer = NULL;
-exit:
-    return;
-}
-
-static void mqtt_client_start_connection_retry(amxd_object_t* object) {
-    amxp_timer_t* retry_timer = NULL;
-    uint32_t retry_time = 0;
-    mqtt_client_t* client = NULL;
-
-    when_null(object, exit);
-    client = object->priv;
-    when_null(client, exit);
-
-    when_failed(mqtt_client_get_reconnect_retry_time(&retry_time, object), exit);
-    amxp_timer_new(&retry_timer, mqtt_client_connect_retry_cb, object);
-    client->con_retry_timer = retry_timer;
-    amxp_timer_start(retry_timer, retry_time * 1000);
-exit:
-    return;
-}
-
-static void reconnect_after_ev_loop(amxp_timer_t* timer, void* priv) {
-    amxd_object_t* object = (amxd_object_t*) priv;
-    mqtt_client_connect(object);
-    amxp_timer_delete(&timer);
 }
 
 void _mqtt_start(UNUSED const char* const sig_name,
@@ -447,7 +264,7 @@ void _mqtt_client_toggled(UNUSED const char* const sig_name,
     amxd_dm_t* dm = mqtt_get_dm();
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
     bool enabled = GETP_BOOL(data, "parameters.Enable.to");
-    mqtt_client_reset_connection_retry(object);
+    mqtt_client_reconnect_reset(object);
     if(enabled) {
         mqtt_client_update(object);
         mqtt_client_connect(object);
@@ -477,7 +294,7 @@ void _mqtt_client_disabled(UNUSED const char* const sig_name,
     amxd_object_get_params(object, &params, amxd_dm_access_protected);
     when_false(GET_BOOL(&params, "Enable"), exit);
     if((!client->interface.name) || (client->interface.isup)) {
-        mqtt_client_start_connection_retry(object);
+        mqtt_client_reconnect_start(object, false);
     }
 exit:
     amxc_var_clean(&params);
@@ -502,7 +319,7 @@ void _mqtt_client_auto_reconnect(UNUSED const char* const sig_name,
     if(amxd_object_get_value(bool, object, "Enable", NULL)) {
         SAH_TRACEZ_INFO(ME, "MQTT.Client. parameters changed, reconnecting automatically");
         amxp_timer_t* reconnect_timer = NULL;
-        amxp_timer_new(&reconnect_timer, reconnect_after_ev_loop, object);
+        amxp_timer_new(&reconnect_timer, mqtt_client_reconnect_after_ev_loop, object);
 
         mqtt_client_disconnect(object);
         // Reconnect after passing through event loop to make sure memory is freed

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.1 - 2023-04-03(08:43:31 +0000)
+
+### Fixes
+
+- [ACS] [V12]: No Request sent from Device side and Inconsistent onboarding behaviour of V12 on MQTT server
+
 ## Release v2.12.0 - 2023-03-23(15:23:05 +0000)
 
 ### Other

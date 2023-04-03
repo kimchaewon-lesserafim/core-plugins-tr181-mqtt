@@ -1,3 +1,9 @@
+tr181-mqtt (2.12.1) unstable; urgency=medium
+
+  * [ACS] [V12]: No Request sent from Device side and Inconsistent onboarding behaviour of V12 on MQTT server
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 03 Apr 2023 08:43:31 +0000
+
 tr181-mqtt (2.12.0) unstable; urgency=medium
 
   * Use sah_lib_c-ares instead of opensource_c-ares

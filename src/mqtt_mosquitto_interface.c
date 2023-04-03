@@ -71,6 +71,7 @@
 
 #include "mqtt_interface.h"
 #include "dm_mqtt_utilities.h"
+#include "mqtt_client_connect.h"
 
 static const char* mqtt_property_id_to_string(int id) {
     const char* rv = NULL;
@@ -504,12 +505,17 @@ void mqtt_finish_connect(UNUSED int fd, void* priv) {
             SAH_TRACEZ_ERROR(ME, "sock opt error: %s", strerror(sock_err));
             goto err;
         } else {
+            SAH_TRACEZ_INFO(ME, "Send CONNECT message");
             rv = mosquitto_send_connect(mosq);
             if(rv != 0) {
                 SAH_TRACEZ_ERROR(ME, "Error sending CONNECT message %s", mosquitto_strerror(rv));
                 goto err;
             } else {
+                amxd_object_t* object = (amxd_object_t*) con->client_inst;
                 mqtt_setup_loop_misc(con);
+
+                // CONNECT is sent, but there is no guarantee the broker will respond, so start retry mechanism
+                mqtt_client_reconnect_start(object, true);
                 return;
             }
         }
