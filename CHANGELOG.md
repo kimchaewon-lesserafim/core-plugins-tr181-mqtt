@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.3 - 2023-04-05(14:16:02 +0000)
+
+### Fixes
+
+- Must use hostname in connect for certificate checking
+
 ## Release v2.12.2 - 2023-04-05(10:43:50 +0000)
 
 ### Changes

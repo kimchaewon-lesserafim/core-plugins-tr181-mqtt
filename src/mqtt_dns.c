@@ -103,6 +103,10 @@ static void mqtt_dns_resolved_cb(void* arg, int status, UNUSED int timeouts, str
     passwd = amxc_var_constcast(cstring_t, &passwd_param->value);
 
     mqtt_client_update_status(object, "Connecting");
+    if(strcmp(GET_CHAR(&params, "TransportProtocol"), "TLS") == 0) {
+        SAH_TRACEZ_INFO(ME, "Connecting with hostname for TLS certificate checking");
+        ip_addr = host->h_name;
+    }
     retval = mqtt_connect(client->con, ip_addr, GET_UINT32(&params, "BrokerPort"),
                           GET_UINT32(&params, "KeepAliveTime"), GET_CHAR(&params, "Username"),
                           passwd, GET_CHAR(&params, "ProtocolVersion"),
