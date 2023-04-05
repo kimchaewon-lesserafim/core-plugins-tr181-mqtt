@@ -947,6 +947,7 @@ void test_client_auto_reconnect_on_change(UNUSED void** state) {
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
     amxc_var_add_key(cstring_t, params, "ClientID", "auto-reconnect");
     amxc_var_add_key(cstring_t, params, "ProtocolVersion", "5.0");
+    amxc_var_add_key(bool, params, "AutoReconnect", true);
     assert_int_equal(amxd_object_invoke_function(client, "_add", &args, &ret), 0);
 
     amxc_var_dump(&ret, STDOUT_FILENO);
@@ -1063,6 +1064,7 @@ void test_client_reconnect_non_clean_start(UNUSED void** state) {
     amxc_var_add_key(cstring_t, params, "ClientID", "clean-start");
     amxc_var_add_key(cstring_t, params, "ProtocolVersion", "5.0");
     amxc_var_add_key(bool, params, "CleanStart", false);
+    amxc_var_add_key(bool, params, "AutoReconnect", true);
     assert_int_equal(amxd_object_invoke_function(client, "_add", &args, &ret), 0);
 
     amxc_var_dump(&ret, STDOUT_FILENO);

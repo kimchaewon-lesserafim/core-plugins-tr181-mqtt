@@ -1,3 +1,9 @@
+tr181-mqtt (2.12.2) unstable; urgency=medium
+
+  * [MQTT][USP] Make client auto reconnect configurable
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 05 Apr 2023 10:43:51 +0000
+
 tr181-mqtt (2.12.1) unstable; urgency=medium
 
   * [ACS] [V12]: No Request sent from Device side and Inconsistent onboarding behaviour of V12 on MQTT server

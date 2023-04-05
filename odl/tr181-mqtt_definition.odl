@@ -230,6 +230,28 @@
              * @version 1.0
              */
             %persistent %protected csv_string RetransmissionStrategy = "2000,4000,8000,16000,32000,64000";
+
+            /**
+             * When set to true, the MQTT Client will automatically reconnect to the configured
+             * broker when one of the following parameters changes:
+             * - BrokerAddress
+             * - BrokerPort
+             * - Username
+             * - Password
+             * - TransportProtocol
+             * - ProtocolVersion
+             * - WillMessageExpiryInterval
+             *
+             * When set to false, a ForceReconnect is needed to make the client reconnect.
+             *
+             * WARNING: When set to true, the MQTT client will disconnect immediately when one of
+             * the above parameters changes. Any future messages will be sent to the new broker
+             * instead. This can for example give issues if the changes were applied with a USP SET
+             * because the SET_RESP will then be sent to the new broker instead. See the USP agent
+             * documentation for information on how this is handled in our implementation.
+             * @version 1.0
+             */
+            %persistent bool "${prefix_}AutoReconnect" = false;
         }
     }
 }
@@ -245,16 +267,9 @@
         filter 'path matches "MQTT\.Client\.[0-9]+\.$" &&
                 (parameters.Status.to == "Disabled" || parameters.Status.to == "Error")';
 
-    on event "dm:object-changed" call mqtt_client_auto_reconnect
+    on event "dm:object-changed" call mqtt_client_auto_reconnect_toggle
         filter 'path matches "MQTT\.Client\.[0-9]+\.$" &&
-                (contains("parameters.BrokerAddress") ||
-                 contains("parameters.BrokerPort") ||
-                 contains("parameters.TransportProtocol") ||
-                 contains("parameters.ProtocolVersion") ||
-                 contains("parameters.WillMessageExpiryInterval") ||
-                 contains("parameters.Username") ||
-                 contains("parameters.Password")) &&
-                !(contains("parameters.Enable"))';
+                contains("parameters.${prefix_}AutoReconnect")';
 
     on event "dm:object-changed" call mqtt_client_force_reconnect
         filter 'path matches "MQTT\.Client\.[0-9]+\.$" &&

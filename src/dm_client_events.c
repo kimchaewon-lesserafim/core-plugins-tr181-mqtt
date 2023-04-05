@@ -249,6 +249,60 @@ static int mqtt_client_start(UNUSED amxd_object_t* clients,
     return 0;
 }
 
+static void mqtt_client_auto_reconnect_enable(const char* client_path, amxd_object_t* object) {
+    amxd_dm_t* dm = mqtt_get_dm();
+    amxc_string_t expr;
+    SAH_TRACEZ_INFO(ME, "Enable auto reconnect for %s.", client_path);
+
+    amxc_string_init(&expr, 0);
+    amxc_string_setf(&expr, "path == '%s.' && \
+                             (contains('parameters.BrokerAddress') || \
+                             contains('parameters.BrokerPort') || \
+                             contains('parameters.TransportProtocol') || \
+                             contains('parameters.ProtocolVersion') || \
+                             contains('parameters.WillMessageExpiryInterval') || \
+                             contains('parameters.Username') || \
+                             contains('parameters.Password')) && \
+                             !(contains('parameters.Enable'))",
+                     client_path);
+
+    amxp_slot_connect_filtered(&dm->sigmngr, "dm:object-changed", amxc_string_get(&expr, 0),
+                               _mqtt_client_auto_reconnect, object);
+
+    amxc_string_clean(&expr);
+}
+
+static void mqtt_client_auto_reconnect_disable(amxd_object_t* object) {
+    amxd_dm_t* dm = mqtt_get_dm();
+    SAH_TRACEZ_INFO(ME, "Disable auto reconnect for MQTT.Client.%s.", amxd_object_get_name(object, AMXD_OBJECT_INDEXED));
+    amxp_slot_disconnect_with_priv(&dm->sigmngr, _mqtt_client_auto_reconnect, object);
+}
+
+static int mqtt_client_auto_reconnect_configure(UNUSED amxd_object_t* clients,
+                                                amxd_object_t* client,
+                                                UNUSED void* priv) {
+    amxo_parser_t* parser = mqtt_get_parser();
+    const char* prefix = NULL;
+    char* obj_path = amxd_object_get_path(client, AMXD_OBJECT_INDEXED);
+    amxc_string_t param;
+
+    amxc_string_init(&param, 0);
+
+    when_null(parser, exit);
+    prefix = GET_CHAR(&parser->config, "prefix_");
+    amxc_string_setf(&param, "%sAutoReconnect", prefix == NULL ? "" : prefix);
+
+    if(amxd_object_get_value(bool, client, amxc_string_get(&param, 0), NULL)) {
+        mqtt_client_auto_reconnect_enable(obj_path, client);
+    } else {
+        mqtt_client_auto_reconnect_disable(client);
+    }
+exit:
+    free(obj_path);
+    amxc_string_clean(&param);
+    return 0;
+}
+
 void _mqtt_start(UNUSED const char* const sig_name,
                  UNUSED const amxc_var_t* const data,
                  UNUSED void* const priv) {
@@ -256,6 +310,7 @@ void _mqtt_start(UNUSED const char* const sig_name,
 
     SAH_TRACEZ_INFO(ME, "Start Clients");
     amxd_object_for_all(clients, "[Enable == true].", mqtt_client_start, NULL);
+    amxd_object_for_all(clients, "*", mqtt_client_auto_reconnect_configure, NULL);
 }
 
 void _mqtt_client_toggled(UNUSED const char* const sig_name,
@@ -307,6 +362,7 @@ void _mqtt_client_added(UNUSED const char* const sig_name,
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
 
     object = amxd_object_get_instance(object, NULL, GET_UINT32(data, "index"));
+    mqtt_client_auto_reconnect_configure(NULL, object, NULL);
     mqtt_client_update(object);
     mqtt_client_connect(object);
 }
@@ -342,4 +398,12 @@ void _mqtt_client_force_reconnect(UNUSED const char* const sig_name,
         amxd_trans_apply(&trans, mqtt_get_dm());
         amxd_trans_clean(&trans);
     }
+}
+
+void _mqtt_client_auto_reconnect_toggle(UNUSED const char* const sig_name,
+                                        UNUSED const amxc_var_t* const data,
+                                        UNUSED void* const priv) {
+    amxd_dm_t* dm = mqtt_get_dm();
+    amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
+    mqtt_client_auto_reconnect_configure(NULL, object, NULL);
 }

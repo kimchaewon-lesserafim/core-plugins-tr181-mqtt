@@ -19,6 +19,7 @@
 import "${name}.so" as "${name}";
 
 #include "mod_sahtrace.odl";
+#include "${name}_extra.odl";
 include "${name}_definition.odl";
 include "${name}-storage-odl.odl";
 

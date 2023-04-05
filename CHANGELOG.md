@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.2 - 2023-04-05(10:43:50 +0000)
+
+### Changes
+
+- [MQTT][USP] Make client auto reconnect configurable
+
 ## Release v2.12.1 - 2023-04-03(08:43:31 +0000)
 
 ### Fixes

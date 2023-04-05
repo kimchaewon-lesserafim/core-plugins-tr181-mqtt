@@ -152,6 +152,10 @@ void _mqtt_client_force_reconnect(const char* const sig_name,
                                   const amxc_var_t* const data,
                                   void* const priv);
 
+void _mqtt_client_auto_reconnect_toggle(const char* const sig_name,
+                                        const amxc_var_t* const data,
+                                        void* const priv);
+
 // Data model methods
 amxd_status_t _Client_publish(amxd_object_t* object,
                               amxd_function_t* func,
