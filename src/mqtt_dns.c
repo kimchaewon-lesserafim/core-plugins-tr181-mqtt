@@ -105,12 +105,16 @@ static void mqtt_dns_resolved_cb(void* arg, int status, UNUSED int timeouts, str
     mqtt_client_update_status(object, "Connecting");
     if(strcmp(GET_CHAR(&params, "TransportProtocol"), "TLS") == 0) {
         SAH_TRACEZ_INFO(ME, "Connecting with hostname for TLS certificate checking");
-        ip_addr = host->h_name;
+        retval = mqtt_connect(client->con, GET_CHAR(&params, "BrokerAddress"), GET_UINT32(&params, "BrokerPort"),
+                              GET_UINT32(&params, "KeepAliveTime"), GET_CHAR(&params, "Username"),
+                              passwd, GET_CHAR(&params, "ProtocolVersion"),
+                              GET_UINT32(&params, "TcpSendMem"), &props);
+    } else {
+        retval = mqtt_connect(client->con, ip_addr, GET_UINT32(&params, "BrokerPort"),
+                              GET_UINT32(&params, "KeepAliveTime"), GET_CHAR(&params, "Username"),
+                              passwd, GET_CHAR(&params, "ProtocolVersion"),
+                              GET_UINT32(&params, "TcpSendMem"), &props);
     }
-    retval = mqtt_connect(client->con, ip_addr, GET_UINT32(&params, "BrokerPort"),
-                          GET_UINT32(&params, "KeepAliveTime"), GET_CHAR(&params, "Username"),
-                          passwd, GET_CHAR(&params, "ProtocolVersion"),
-                          GET_UINT32(&params, "TcpSendMem"), &props);
     if(retval != 0) {
         SAH_TRACEZ_ERROR(ME, "Error during mqtt_connect");
         mqtt_client_update_status(object, "Error");

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.4 - 2023-04-13(12:03:50 +0000)
+
+### Fixes
+
+- Make sure BrokerAddress is used in connect
+
 ## Release v2.12.3 - 2023-04-05(14:16:02 +0000)
 
 ### Fixes

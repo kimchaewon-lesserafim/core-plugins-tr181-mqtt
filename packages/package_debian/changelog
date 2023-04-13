@@ -1,3 +1,9 @@
+tr181-mqtt (2.12.4) unstable; urgency=medium
+
+  * Make sure BrokerAddress is used in connect
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 13 Apr 2023 12:03:51 +0000
+
 tr181-mqtt (2.12.3) unstable; urgency=medium
 
   * Must use hostname in connect for certificate checking
