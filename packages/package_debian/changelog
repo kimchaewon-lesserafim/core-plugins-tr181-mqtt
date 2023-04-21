@@ -1,3 +1,9 @@
+tr181-mqtt (2.12.5) unstable; urgency=medium
+
+  * [V12][23.04.12-D] RG onboarding behaves differently on VDSL lines and on FIBER (possible DNS resolution timing issue on VDSL?)
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 21 Apr 2023 10:32:31 +0000
+
 tr181-mqtt (2.12.4) unstable; urgency=medium
 
   * Make sure BrokerAddress is used in connect

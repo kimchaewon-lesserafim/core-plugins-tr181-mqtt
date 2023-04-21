@@ -82,16 +82,20 @@ static void mqtt_dns_resolved_cb(void* arg, int status, UNUSED int timeouts, str
     amxc_var_init(&props);
     amxc_var_init(&params);
 
-    when_true_trace(status != ARES_SUCCESS, exit, ERROR, "Failed to resolve IP for client: %s",
-                    amxd_object_get_name(object, AMXD_OBJECT_NAMED));
-    when_true(host->h_length < 1, exit);
     when_null(object, exit);
     client = (mqtt_client_t*) object->priv;
     when_null(client, exit);
 
-    amxp_timer_stop(client->dns_query.retransmission);
+    // fd is no longer valid and must be removed from the event loop, even in case of failure (HGWKPN-2335)
     amxo_connection_remove(mqtt_get_parser(), client->dns_query.socket_fd);
     client->dns_query.socket_fd = 0;
+
+    when_true_trace(status != ARES_SUCCESS, exit, ERROR, "Failed to resolve IP for client: %s",
+                    amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+    when_true(host->h_length < 1, exit);
+
+    // success, so stop retransmissions
+    amxp_timer_stop(client->dns_query.retransmission);
 
     ip_addr = inet_ntoa(*(struct in_addr*) host->h_addr_list[0]);
     SAH_TRACEZ_INFO(ME, "Resolved %s to %s", host->h_name, ip_addr);

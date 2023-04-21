@@ -191,6 +191,7 @@ void test_can_connect_client(UNUSED void** state) {
     expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
     expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V5);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
@@ -362,6 +363,7 @@ void test_can_enable_mqtt3_with_client_id_and_clean_session_false(UNUSED void** 
     expect_any(__wrap_mosquitto_new, obj);
     will_return(__wrap_mosquitto_new, true);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
@@ -447,6 +449,7 @@ void test_can_create_enabled_client(UNUSED void** state) {
     expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
     expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V31);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
@@ -545,6 +548,7 @@ void test_client_takes_mqtt5_properties(UNUSED void** state) {
     expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
     expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V5);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
@@ -643,6 +647,7 @@ void test_client_connect_with_user_properties(UNUSED void** state) {
     expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
     expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V5);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
@@ -704,6 +709,7 @@ void test_client_tls_connection(UNUSED void** state) {
     expect_any(__wrap_mosquitto_tls_set, pw_callback);
     will_return(__wrap_mosquitto_tls_set, 0);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "test.mosquitto.org");
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 8884);
@@ -772,7 +778,7 @@ void test_client_tls_connection_insecure(UNUSED void** state) {
     expect_any(__wrap_mosquitto_tls_set, pw_callback);
     will_return(__wrap_mosquitto_tls_set, 0);
 
-
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "test.mosquitto.org");
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 8884);
@@ -899,6 +905,7 @@ void test_client_connect_async(UNUSED void** state) {
     expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
     expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V5);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
@@ -965,6 +972,7 @@ void test_client_auto_reconnect_on_change(UNUSED void** state) {
     expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
     expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V5);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
@@ -1008,6 +1016,7 @@ void test_client_auto_reconnect_on_change(UNUSED void** state) {
     expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
     expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V5);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, new_broker);
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
@@ -1082,6 +1091,7 @@ void test_client_reconnect_non_clean_start(UNUSED void** state) {
     expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
     expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V5);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
@@ -1115,6 +1125,7 @@ void test_client_reconnect_non_clean_start(UNUSED void** state) {
     expect_any(__wrap_mosquitto_disconnect_v5, properties);
     will_return_always(__wrap_mosquitto_disconnect_v5, 0);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, new_broker);
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.5 - 2023-04-21(10:32:31 +0000)
+
+### Fixes
+
+- [V12][23.04.12-D] RG onboarding behaves differently on VDSL lines and on FIBER (possible DNS resolution timing issue on VDSL?)
+
 ## Release v2.12.4 - 2023-04-13(12:03:50 +0000)
 
 ### Fixes

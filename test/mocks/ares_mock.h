@@ -63,23 +63,6 @@
 
 #include <netdb.h>
 
-typedef struct _ares_channel {
-    void* priv;
-} ares_channel;
-
-typedef int ares_socket_t;
-
-typedef int (* ares_sock_state_cb) (void* data, ares_socket_t socket_fd, int readable, int writable);
-
-typedef void (* ares_host_callback) (void* arg, int status, int timeouts, struct hostent* host);
-
-struct ares_options {
-    int timeout;
-    int tries;
-    ares_sock_state_cb sock_state_cb;
-    void* sock_state_cb_data;
-};
-
 int __wrap_ares_library_init(int flags);
 
 void __wrap_ares_library_cleanup(void);

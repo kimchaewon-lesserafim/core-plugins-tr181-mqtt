@@ -65,13 +65,22 @@
 #include <cmocka.h>
 #include <string.h>
 
+#include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_object.h>
 
 #include <arpa/inet.h>
 
+#include "mqtt_interface.h"
 #include "ares_mock.h"
 
 static char* saved_hostname = NULL;
+
+static int ares_mock_get_next_fd(void) {
+    static int fd = 555;
+    return fd++;
+}
 
 int __wrap_ares_library_init(UNUSED int flags) {
     return 0;
@@ -114,6 +123,9 @@ void __wrap_ares_gethostbyname(UNUSED ares_channel channel,
                                void* arg) {
     struct hostent host;
     char* ip = strdup(name);
+    int cb_status = mock_type(int);
+    amxd_object_t* object = (amxd_object_t*) arg;
+    mqtt_client_t* client = NULL;
 
     host.h_name = strdup(name);
     host.h_length = 1;
@@ -122,7 +134,13 @@ void __wrap_ares_gethostbyname(UNUSED ares_channel channel,
 
     free(saved_hostname);
     saved_hostname = strdup(name);
-    callback(arg, 0, 1, &host);
+
+    client = (mqtt_client_t*) object->priv;
+    client->dns_query.options.sock_state_cb(client->dns_query.options.sock_state_cb_data,
+                                            ares_mock_get_next_fd(),
+                                            1,
+                                            0);
+    callback(arg, cb_status, 1, &host);
 
     free(host.h_name);
     free(host.h_addr_list);

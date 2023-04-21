@@ -151,6 +151,7 @@ static void test_create_enabled_client(void) {
     expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
     expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V31);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);

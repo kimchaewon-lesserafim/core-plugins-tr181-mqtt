@@ -117,6 +117,7 @@ int test_mqtt_setup(UNUSED void** state) {
     retval = amxo_parser_parse_file(&parser, odl_defs, root_obj);
     assert_int_equal(retval, 0);
 
+    capture_sigalrm();
     handle_events();
 
     will_return(__wrap_amxb_listen, -1); // setup direct pcb listen socket
@@ -141,6 +142,7 @@ int test_mqtt_setup(UNUSED void** state) {
     expect_value_count(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION, 2);
     expect_value_count(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V5, 2);
 
+    will_return_count(__wrap_ares_gethostbyname, 0, 2);
     expect_any_count(__wrap_mosquitto_connect_bind_async_v5, mosq, 2);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "localhost");
@@ -374,6 +376,7 @@ void test_enable_client_subscribes_all_enable_subsriptions(UNUSED void** state) 
     expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
     expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V5);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
@@ -511,6 +514,7 @@ void test_inflight_subscribes_are_cleaned_up(UNUSED void** state) {
     expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
     expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V5);
 
+    will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
     expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
     expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
