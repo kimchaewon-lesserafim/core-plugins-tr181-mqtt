@@ -188,13 +188,17 @@ static void mqtt_dns_retry_cb(UNUSED amxp_timer_t* timer, void* priv) {
     amxd_object_t* object = (amxd_object_t*) priv;
     mqtt_client_t* client = (mqtt_client_t*) object->priv;
     char* broker_address = amxd_object_get_value(cstring_t, object, "BrokerAddress", NULL);
+    amxc_var_t* next_timeout = NULL;
 
     SAH_TRACEZ_INFO(ME, "Timer[retransmission] expired");
     when_null(client, exit);
 
     mqtt_resolve_stop(&client->dns_query);
 
-    client->dns_query.interval = amxc_var_get_next(client->dns_query.interval);
+    next_timeout = amxc_var_get_next(client->dns_query.interval);
+    if(next_timeout != NULL) {
+        client->dns_query.interval = next_timeout;
+    }
     when_null_trace(client->dns_query.interval, exit, ERROR, "Stop DNS lookup");
 
     mqtt_resolve_start(object, &client->dns_query);

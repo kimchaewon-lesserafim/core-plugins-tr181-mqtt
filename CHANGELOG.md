@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.6 - 2023-04-28(11:45:15 +0000)
+
+### Fixes
+
+- [USP][DNS] Resolution is not triggered systematically when Wan was NOK and recover
+
 ## Release v2.12.5 - 2023-04-21(10:32:31 +0000)
 
 ### Fixes

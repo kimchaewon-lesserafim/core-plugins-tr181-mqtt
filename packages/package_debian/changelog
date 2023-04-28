@@ -1,3 +1,9 @@
+tr181-mqtt (2.12.6) unstable; urgency=medium
+
+  * [USP][DNS] Resolution is not triggered systematically when Wan was NOK and recover
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 28 Apr 2023 11:45:15 +0000
+
 tr181-mqtt (2.12.5) unstable; urgency=medium
 
   * [V12][23.04.12-D] RG onboarding behaves differently on VDSL lines and on FIBER (possible DNS resolution timing issue on VDSL?)
