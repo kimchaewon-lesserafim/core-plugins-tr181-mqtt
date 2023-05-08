@@ -166,6 +166,8 @@ static int mqtt_resolve_start(amxd_object_t* object, dns_query_t* query) {
     uint32_t timeout = amxc_var_dyncast(uint32_t, query->interval);
     char* broker_address = amxd_object_get_value(cstring_t, object, "BrokerAddress", NULL);
 
+    mqtt_client_update_status(object, "Connecting");
+
     SAH_TRACEZ_INFO(ME, "Start resolving address %s", broker_address);
     retval = ares_init_options(&query->channel, &query->options, query->optmask);
     if(retval != ARES_SUCCESS) {
@@ -189,6 +191,8 @@ static void mqtt_dns_retry_cb(UNUSED amxp_timer_t* timer, void* priv) {
     mqtt_client_t* client = (mqtt_client_t*) object->priv;
     char* broker_address = amxd_object_get_value(cstring_t, object, "BrokerAddress", NULL);
     amxc_var_t* next_timeout = NULL;
+
+    mqtt_client_update_status(object, "Error_BrokerUnreachable");
 
     SAH_TRACEZ_INFO(ME, "Timer[retransmission] expired");
     when_null(client, exit);

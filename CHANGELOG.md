@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.7 - 2023-05-08(07:15:25 +0000)
+
+### Fixes
+
+- [MQTT] Client Status no longer goes to Error
+
 ## Release v2.12.6 - 2023-04-28(11:45:15 +0000)
 
 ### Fixes

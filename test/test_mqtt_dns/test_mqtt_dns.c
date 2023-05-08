@@ -76,12 +76,32 @@
 static amxo_parser_t parser;
 static const char* odl_defs = "../../odl/tr181-mqtt_definition.odl";
 
+static void object_changed_cb(UNUSED const char* const sig_name,
+                              const amxc_var_t* const data,
+                              UNUSED void* const priv) {
+    static int num_events = 0;
+    const char* from = GETP_CHAR(data, "parameters.Status.from");
+    const char* to = GETP_CHAR(data, "parameters.Status.to");
+
+    amxc_var_dump(data, 1);
+    if(num_events == 0) {
+        assert_string_equal(from, "Connecting");
+        assert_string_equal(to, "Error_BrokerUnreachable");
+    } else if(num_events == 1) {
+        assert_string_equal(from, "Error_BrokerUnreachable");
+        assert_string_equal(to, "Connecting");
+    } else if(num_events == 2) {
+        assert_string_equal(from, "Connecting");
+        assert_string_equal(to, "Connected");
+    }
+
+    num_events++;
+}
+
 int test_mqtt_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
     amxd_dm_t* dm = mock_init_dm();
     int retval = 0;
-
-    assert_int_equal(amxo_parser_init(&parser), 0);
 
     root_obj = amxd_dm_get_root(dm);
     assert_non_null(root_obj);
@@ -124,9 +144,12 @@ void test_dns_resolution_can_fail(UNUSED void** state) {
     amxc_var_t args;
     amxc_var_t ret;
     amxc_var_t* params = NULL;
-    amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
+    const char* path = "MQTT.Client.";
+    amxd_object_t* client = amxd_dm_findf(mock_get_dm(), path);
     int num_cons_before = 0;
     int num_cons_after = 0;
+    char* status = NULL;
+    amxd_dm_t* dm = mock_get_dm();
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
@@ -168,6 +191,11 @@ void test_dns_resolution_can_fail(UNUSED void** state) {
     fflush(stdout);
     assert_int_equal(num_cons_before, num_cons_after);
 
+    // Status should be Connecting
+    status = amxd_object_get_value(cstring_t, client, "Status", NULL);
+    assert_string_equal(status, "Connecting");
+    free(status);
+
     // wait for retry mechanism to pop in and let DNS resolving succeed
     will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
@@ -184,6 +212,12 @@ void test_dns_resolution_can_fail(UNUSED void** state) {
     amxp_timers_check();
 
     mqtt_ctrl_handle_item(mqtt_ctrl_fd(), NULL);
+
+    // Subscribe to events, because several Status changes will happen in the next handle_events
+    assert_int_equal(amxp_slot_connect(&dm->sigmngr, "dm:object-changed", NULL, object_changed_cb, dm), 0);
+    handle_events();
+
+    assert_int_equal(amxp_slot_disconnect_with_priv(&dm->sigmngr, object_changed_cb, dm), 0);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxd_object_invoke_function(client, "_get", &args, &ret), 0);
