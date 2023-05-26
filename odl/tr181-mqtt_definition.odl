@@ -9,11 +9,12 @@
             counted with ClientNumberOfEntries;
             on action validate call mqtt_instance_is_valid;
             on action destroy call mqtt_instance_cleanup;
+            on action add-inst call assign_default_string "Name";
 
             %persistent %unique %key string Alias {
                 userflags %upc;
             }
-            %persistent string Name {
+            %persistent %unique %key string Name {
                 userflags %upc;
                 on action validate call check_maximum_length 64;
             }
@@ -144,6 +145,7 @@
             %persistent object Subscription[] {
                 counted with SubscriptionNumberOfEntries;
                 on action destroy call mqtt_subscription_cleanup;
+                on action add-inst call assign_default_string "Topic";
 
                 %persistent %unique %key string Alias {
                     userflags %upc;
@@ -158,7 +160,7 @@
                         ["Unsubscribed", "Subscribed",
                          "Subscribing", "Unsubscribing", "Error"];
                 }
-                %persistent %unique string Topic {
+                %persistent %unique %key string Topic {
                     userflags %upc;
                 }
                 %persistent uint32 QoS {
@@ -179,6 +181,7 @@
             }
 
             %persistent object UserProperty[] {
+                on action add-inst call assign_default_string "Topic";
                 %persistent %unique %key string Alias {
                     userflags %upc;
                 }

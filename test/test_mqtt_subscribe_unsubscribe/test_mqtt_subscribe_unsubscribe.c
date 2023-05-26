@@ -126,10 +126,12 @@ int test_mqtt_setup(UNUSED void** state) {
     amxd_trans_select_pathf(&trans, "MQTT.Client.");
     amxd_trans_add_inst(&trans, 0, NULL);
     amxd_trans_set_value(cstring_t, &trans, "BrokerAddress", "broker.hivemq.com");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "MQTT-Test1");
     amxd_trans_set_value(bool, &trans, "Enable", true);
     amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, NULL);
     amxd_trans_set_value(cstring_t, &trans, "BrokerAddress", "localhost");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "MQTT-Test2");
     amxd_trans_set_value(bool, &trans, "Enable", true);
     assert_int_equal(amxd_trans_apply(&trans, dm), 0);
 

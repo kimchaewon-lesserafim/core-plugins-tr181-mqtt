@@ -124,6 +124,7 @@ static void test_create_enabled_client(void) {
     amxc_var_t ret;
     amxc_var_t* params = NULL;
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
+    const char* name = "MQTT-Enabled";
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
@@ -132,7 +133,8 @@ static void test_create_enabled_client(void) {
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(bool, params, "Enable", true);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
-    amxc_var_add_key(cstring_t, params, "ClientID", "MQTT-Enabled");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
+    amxc_var_add_key(cstring_t, params, "Name", name);
     amxc_var_add_key(cstring_t, params, "ProtocolVersion", "3.1");
     assert_int_equal(amxd_object_invoke_function(client, "_add", &args, &ret), 0);
 

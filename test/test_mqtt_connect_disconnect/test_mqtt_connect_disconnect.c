@@ -140,6 +140,7 @@ void test_can_create_client(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* params = NULL;
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
+    const char* name = "MQTT-Test1";
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
@@ -147,7 +148,8 @@ void test_can_create_client(UNUSED void** state) {
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
-    amxc_var_add_key(cstring_t, params, "ClientID", "MQTT-Test1");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
+    amxc_var_add_key(cstring_t, params, "Name", name);
     assert_int_equal(amxd_object_invoke_function(client, "_add", &args, &ret), 0);
 
     amxc_var_dump(&ret, STDOUT_FILENO);
@@ -422,6 +424,7 @@ void test_can_create_enabled_client(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* params = NULL;
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
+    const char* name = "MQTT-Test2";
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
@@ -430,8 +433,9 @@ void test_can_create_enabled_client(UNUSED void** state) {
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(bool, params, "Enable", true);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
-    amxc_var_add_key(cstring_t, params, "ClientID", "MQTT-Test2");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
     amxc_var_add_key(cstring_t, params, "ProtocolVersion", "3.1");
+    amxc_var_add_key(cstring_t, params, "Name", name);
     assert_int_equal(amxd_object_invoke_function(client, "_add", &args, &ret), 0);
 
     amxc_var_dump(&ret, STDOUT_FILENO);
@@ -478,6 +482,7 @@ void test_can_handle_mosquitto_error(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* params = NULL;
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
+    const char* name = "MQTT-Test3";
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
@@ -486,7 +491,8 @@ void test_can_handle_mosquitto_error(UNUSED void** state) {
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(bool, params, "Enable", true);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
-    amxc_var_add_key(cstring_t, params, "ClientID", "MQTT-Test3");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
+    amxc_var_add_key(cstring_t, params, "Name", name);
     assert_int_equal(amxd_object_invoke_function(client, "_add", &args, &ret), 0);
 
     amxc_var_dump(&ret, STDOUT_FILENO);
@@ -665,6 +671,7 @@ void test_client_tls_connection(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* params = NULL;
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
+    const char* name = "MQTT-Test4";
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
@@ -674,7 +681,8 @@ void test_client_tls_connection(UNUSED void** state) {
     amxc_var_add_key(bool, params, "Enable", true);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "test.mosquitto.org");
     amxc_var_add_key(cstring_t, params, "BrokerPort", "8884");
-    amxc_var_add_key(cstring_t, params, "ClientID", "MQTT-Test4");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
+    amxc_var_add_key(cstring_t, params, "Name", name);
     amxc_var_add_key(cstring_t, params, "TransportProtocol", "TLS");
     amxc_var_add_key(cstring_t, params, "CACertificate", "/tmp/ca.crt");
     amxc_var_add_key(cstring_t, params, "ClientCertificate", "/tmp/client.crt");
@@ -734,6 +742,7 @@ void test_client_tls_connection_insecure(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* params = NULL;
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
+    const char* name = "MQTT-Test5";
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
@@ -743,7 +752,8 @@ void test_client_tls_connection_insecure(UNUSED void** state) {
     amxc_var_add_key(bool, params, "Enable", true);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "test.mosquitto.org");
     amxc_var_add_key(cstring_t, params, "BrokerPort", "8884");
-    amxc_var_add_key(cstring_t, params, "ClientID", "MQTT-Test4");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
+    amxc_var_add_key(cstring_t, params, "Name", name);
     amxc_var_add_key(cstring_t, params, "TransportProtocol", "TLS");
     amxc_var_add_key(cstring_t, params, "CACertificate", "/tmp/ca.crt");
     amxc_var_add_key(cstring_t, params, "ClientCertificate", "/tmp/client.crt");
@@ -804,6 +814,7 @@ void test_client_tls_connection_invalid(UNUSED void** state) {
     amxc_var_t* params = NULL;
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
     amxc_string_t client_path;
+    const char* name = "MQTT-Test6";
 
     amxc_string_init(&client_path, 0);
     amxc_var_init(&args);
@@ -814,7 +825,8 @@ void test_client_tls_connection_invalid(UNUSED void** state) {
     amxc_var_add_key(bool, params, "Enable", true);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "test.mosquitto.org");
     amxc_var_add_key(cstring_t, params, "BrokerPort", "8884");
-    amxc_var_add_key(cstring_t, params, "ClientID", "MQTT-Test5");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
+    amxc_var_add_key(cstring_t, params, "Name", name);
     amxc_var_add_key(cstring_t, params, "TransportProtocol", "TLS");
     amxc_var_add_key(cstring_t, params, "CACertificate", "/tmp/ca.crt");
     amxc_var_add_key(cstring_t, params, "ClientCertificate", "/tmp/client.crt");
@@ -873,6 +885,7 @@ void test_client_connect_async(UNUSED void** state) {
     amxc_var_t* params = NULL;
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
     amxc_string_t client_path;
+    const char* name = "MQTT-Test-async";
 
     amxp_sigmngr_add_signal(NULL, "connection-wait-write");
 
@@ -884,7 +897,8 @@ void test_client_connect_async(UNUSED void** state) {
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(bool, params, "Enable", true);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
-    amxc_var_add_key(cstring_t, params, "ClientID", "MQTT-Test-async");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
+    amxc_var_add_key(cstring_t, params, "Name", name);
     amxc_var_add_key(cstring_t, params, "ProtocolVersion", "5.0");
     assert_int_equal(amxd_object_invoke_function(client, "_add", &args, &ret), 0);
 
@@ -942,6 +956,7 @@ void test_client_auto_reconnect_on_change(UNUSED void** state) {
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
     amxc_string_t client_path;
     const char* new_broker = "test.mosquitto.org";
+    const char* name = "MQTT-Test-auto-reconnect";
 
     amxc_string_init(&client_path, 0);
     amxc_var_init(&args);
@@ -952,7 +967,8 @@ void test_client_auto_reconnect_on_change(UNUSED void** state) {
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(bool, params, "Enable", true);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
-    amxc_var_add_key(cstring_t, params, "ClientID", "auto-reconnect");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
+    amxc_var_add_key(cstring_t, params, "Name", name);
     amxc_var_add_key(cstring_t, params, "ProtocolVersion", "5.0");
     amxc_var_add_key(bool, params, "AutoReconnect", true);
     assert_int_equal(amxd_object_invoke_function(client, "_add", &args, &ret), 0);
@@ -1060,6 +1076,7 @@ void test_client_reconnect_non_clean_start(UNUSED void** state) {
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
     amxc_string_t client_path;
     const char* new_broker = "test.mosquitto.org";
+    const char* name = "MQTT-Test-clean-start";
 
     amxc_string_init(&client_path, 0);
     amxc_var_init(&args);
@@ -1070,7 +1087,8 @@ void test_client_reconnect_non_clean_start(UNUSED void** state) {
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(bool, params, "Enable", true);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
-    amxc_var_add_key(cstring_t, params, "ClientID", "clean-start");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
+    amxc_var_add_key(cstring_t, params, "Name", name);
     amxc_var_add_key(cstring_t, params, "ProtocolVersion", "5.0");
     amxc_var_add_key(bool, params, "CleanStart", false);
     amxc_var_add_key(bool, params, "AutoReconnect", true);

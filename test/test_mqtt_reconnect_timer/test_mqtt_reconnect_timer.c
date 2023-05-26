@@ -122,12 +122,12 @@ int test_mqtt_teardown(UNUSED void** state) {
 
 /* check reconnect timer feature is triggered when connect failed */
 void test_client_reconnect_timer(UNUSED void** state) {
-
     amxc_var_t args;
     amxc_var_t ret;
     amxc_var_t* params = NULL;
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
     mqtt_client_t* mqtt_client = NULL;
+    const char* name = "MQTT-Test1";
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
@@ -136,7 +136,8 @@ void test_client_reconnect_timer(UNUSED void** state) {
 
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
-    amxc_var_add_key(cstring_t, params, "ClientID", "MQTT-Test1");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
+    amxc_var_add_key(cstring_t, params, "Name", name);
     amxc_var_add_key(uint32_t, params, "ConnectRetryTime", 1);
     amxc_var_add_key(bool, params, "Enable", true);
 

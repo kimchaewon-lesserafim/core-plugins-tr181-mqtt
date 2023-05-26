@@ -150,6 +150,7 @@ void test_dns_resolution_can_fail(UNUSED void** state) {
     int num_cons_after = 0;
     char* status = NULL;
     amxd_dm_t* dm = mock_get_dm();
+    const char* name = "client-test";
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
@@ -158,7 +159,8 @@ void test_dns_resolution_can_fail(UNUSED void** state) {
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(bool, params, "Enable", true);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
-    amxc_var_add_key(cstring_t, params, "ClientID", "client-test");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
+    amxc_var_add_key(cstring_t, params, "Name", name);
     amxc_var_add_key(cstring_t, params, "ProtocolVersion", "5.0");
     assert_int_equal(amxd_object_invoke_function(client, "_add", &args, &ret), 0);
 

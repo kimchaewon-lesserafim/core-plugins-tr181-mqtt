@@ -81,13 +81,20 @@ static amxd_object_t* add_enabled_client(void) {
     amxc_var_t ret;
     amxc_var_t* params = NULL;
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
+    amxc_string_t name;
+    static int index = 0;
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
+    amxc_string_init(&name, 0);
+
+    index++;
+    amxc_string_setf(&name, "MQTT-Client-%d", index);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
+    amxc_var_add_key(cstring_t, params, "Name", amxc_string_get(&name, 0));
     amxc_var_add_key(bool, params, "Enable", true);
     assert_int_equal(amxd_object_invoke_function(client, "_add", &args, &ret), 0);
     amxc_var_dump(&ret, STDOUT_FILENO);
@@ -127,6 +134,7 @@ static amxd_object_t* add_enabled_client(void) {
 
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
+    amxc_string_clean(&name);
 
     return client;
 }

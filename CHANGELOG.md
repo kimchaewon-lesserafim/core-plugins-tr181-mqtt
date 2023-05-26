@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.8 - 2023-05-26(07:24:01 +0000)
+
+### Fixes
+
+- [USP][MQTT] Missing unique keys for MQTT data model
+
 ## Release v2.12.7 - 2023-05-08(07:15:25 +0000)
 
 ### Fixes

@@ -124,6 +124,7 @@ void test_can_create_client(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* params = NULL;
     amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
+    const char* name = "MQTT-Test1";
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
@@ -131,7 +132,8 @@ void test_can_create_client(UNUSED void** state) {
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
-    amxc_var_add_key(cstring_t, params, "ClientID", "MQTT-Test1");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
+    amxc_var_add_key(cstring_t, params, "Name", name);
     amxc_var_add_key(cstring_t, params, "Interface", "data");
     assert_int_equal(amxd_object_invoke_function(client, "_add", &args, &ret), 0);
 

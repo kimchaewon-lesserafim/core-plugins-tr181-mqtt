@@ -5,6 +5,6 @@ Maintainer: Johan Jacobs <johan.jacobs_ext@softathome.com>
 
 Package: tr181-mqtt
 Architecture: amd64
-Depends: ${shlibs:Depends}, sah-lib-sahtrace-dev, mod-amxb-usp, amxrt
+Depends: ${shlibs:Depends}, sah-lib-sahtrace-dev, mod-amxb-usp, amxrt, mod-dmext
 Description: TR-181 compatible MQTT client
  
