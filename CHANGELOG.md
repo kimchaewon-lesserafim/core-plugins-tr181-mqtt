@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.9 - 2023-06-15(08:39:20 +0000)
+
+### Other
+
+- USP MQTT Client cannot connect to USP Broker
+
 ## Release v2.12.8 - 2023-05-26(07:24:01 +0000)
 
 ### Fixes

@@ -442,6 +442,12 @@ int __wrap_mosquitto_loop_misc(UNUSED struct mosquitto* mosq) {
     return 0;
 }
 
+int __wrap_mosquitto_loop_write(struct mosquitto* mosq, int max_packets) {
+    check_expected_ptr(mosq);
+    check_expected(max_packets);
+    return 0;
+}
+
 int __wrap_mosquitto_send_connect(UNUSED struct mosquitto* mosq) {
     struct __wrap_mosquitto* wm = (struct __wrap_mosquitto*) mosq;
     wm->on_connect_v5(mosq, wm->priv, 0, 0, NULL);

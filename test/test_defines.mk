@@ -38,6 +38,7 @@ MOCK_WRAP = mosquitto_lib_init \
 			mosquitto_tls_set \
 			mosquitto_tls_insecure_set \
 			mosquitto_loop_misc \
+			mosquitto_loop_write \
 			mosquitto_send_connect \
 			imtp_connection_connect \
 			imtp_connection_delete \

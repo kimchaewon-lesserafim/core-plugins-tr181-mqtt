@@ -98,6 +98,7 @@ int __wrap_mosquitto_topic_matches_sub(const char* sub, const char* topic, bool*
 int __wrap_mosquitto_tls_set(struct mosquitto* mosq, const char* cafile, const char* capath, const char* certfile, const char* keyfile, int (* pw_callback)(char* buf, int size, int rwflag, void* userdata));
 int __wrap_mosquitto_tls_insecure_set(struct mosquitto* mosq, bool value);
 int __wrap_mosquitto_loop_misc(struct mosquitto* mosq);
+int __wrap_mosquitto_loop_write(struct mosquitto* mosq, int max_packets);
 int __wrap_mosquitto_send_connect(struct mosquitto* mosq);
 
 void mock_send_message(void* wm, void* priv, char* topic, char* payload);

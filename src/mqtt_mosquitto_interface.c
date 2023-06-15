@@ -476,6 +476,10 @@ static void mqtt_handle_message(UNUSED int fd, void* priv) {
 
 static void mqtt_handle_loop_misc(UNUSED amxp_timer_t* timer, void* priv) {
     struct mosquitto* mosq = (struct mosquitto*) priv;
+
+    // mosquitto send connect (needed because TLS handshaking is not yet finished on first write attempt)
+    mosquitto_loop_write(mosq, 20);
+
     // mosquitto client ping
     mosquitto_loop_misc(mosq);
 }

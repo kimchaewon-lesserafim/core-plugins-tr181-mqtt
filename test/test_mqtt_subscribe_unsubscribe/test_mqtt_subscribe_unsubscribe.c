@@ -154,6 +154,8 @@ int test_mqtt_setup(UNUSED void** state) {
     expect_any_count(__wrap_mosquitto_connect_bind_async_v5, properties, 2);
     will_return_count(__wrap_mosquitto_connect_bind_async_v5, 0, 2);
 
+    expect_any(__wrap_mosquitto_loop_write, mosq);
+    expect_value(__wrap_mosquitto_loop_write, max_packets, 20);
     expect_any(__wrap_mosquitto_loop_misc, mosq);
 
     handle_events();
