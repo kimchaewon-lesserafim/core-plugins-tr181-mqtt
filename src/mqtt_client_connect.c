@@ -160,7 +160,28 @@ exit:
     return;
 }
 
-void mqtt_client_reconnect_start(amxd_object_t* object, bool need_disconnect) {
+// This function will start a connection retry timer if there isn't one already and it will update
+// the callback function of the retry timer to make sure the client is Disabled before it retries connecting
+void mqtt_client_reconnect_update_cb(amxd_object_t* object) {
+    mqtt_client_t* client = NULL;
+
+    when_null(object, exit);
+    client = (mqtt_client_t*) object->priv;
+    when_null(client, exit);
+
+    if(client->con_retry_timer == NULL) {
+        mqtt_client_reconnect_start(object);
+    }
+    // mqtt_client_reconnect_start could fail (in theory) so separate NULL pointer check
+    if(client->con_retry_timer != NULL) {
+        client->con_retry_timer->cb = mqtt_client_disconnect_and_reconnect_cb;
+    }
+
+exit:
+    return;
+}
+
+void mqtt_client_reconnect_start(amxd_object_t* object) {
     amxp_timer_t* retry_timer = NULL;
     uint32_t retry_time = 0;
     mqtt_client_t* client = NULL;
@@ -169,12 +190,12 @@ void mqtt_client_reconnect_start(amxd_object_t* object, bool need_disconnect) {
     client = object->priv;
     when_null(client, exit);
 
+    SAH_TRACEZ_INFO(ME, "Start connection retry timer");
     when_failed(mqtt_client_get_reconnect_retry_time(&retry_time, object), exit);
-    if(need_disconnect) {
-        amxp_timer_new(&retry_timer, mqtt_client_disconnect_and_reconnect_cb, object);
-    } else {
-        amxp_timer_new(&retry_timer, mqtt_client_connect_retry_cb, object);
-    }
+    amxp_timer_new(&retry_timer, mqtt_client_connect_retry_cb, object);
+
+    // Delete existing timer if there is one
+    amxp_timer_delete(&client->con_retry_timer);
     client->con_retry_timer = retry_timer;
     amxp_timer_start(retry_timer, retry_time * 1000);
 exit:

@@ -519,7 +519,7 @@ void mqtt_finish_connect(UNUSED int fd, void* priv) {
                 mqtt_setup_loop_misc(con);
 
                 // CONNECT is sent, but there is no guarantee the broker will respond, so start retry mechanism
-                mqtt_client_reconnect_start(object, true);
+                mqtt_client_reconnect_update_cb(object);
                 return;
             }
         }

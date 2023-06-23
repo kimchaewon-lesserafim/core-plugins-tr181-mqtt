@@ -70,7 +70,9 @@ extern "C"
 
 void mqtt_client_reconnect_reset(amxd_object_t* object);
 
-void mqtt_client_reconnect_start(amxd_object_t* object, bool need_disconnect);
+void mqtt_client_reconnect_start(amxd_object_t* object);
+
+void mqtt_client_reconnect_update_cb(amxd_object_t* object);
 
 void mqtt_client_reconnect_after_ev_loop(amxp_timer_t* timer, void* priv);
 

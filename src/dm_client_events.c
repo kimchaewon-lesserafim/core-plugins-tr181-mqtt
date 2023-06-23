@@ -349,7 +349,7 @@ void _mqtt_client_disabled(UNUSED const char* const sig_name,
     amxd_object_get_params(object, &params, amxd_dm_access_protected);
     when_false(GET_BOOL(&params, "Enable"), exit);
     if((!client->interface.name) || (client->interface.isup)) {
-        mqtt_client_reconnect_start(object, false);
+        mqtt_client_reconnect_start(object);
     }
 exit:
     amxc_var_clean(&params);

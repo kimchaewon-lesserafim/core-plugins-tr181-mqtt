@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.10 - 2023-06-23(08:27:21 +0000)
+
+### Fixes
+
+- [V12][MQTT]: Very low frequency of Retry Mechanism
+
 ## Release v2.12.9 - 2023-06-15(08:39:20 +0000)
 
 ### Other
