@@ -1,3 +1,9 @@
+tr181-mqtt (2.12.11) unstable; urgency=medium
+
+  * [CR9HF] - Multiple tr181-mqtt sessions running
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 27 Jun 2023 07:50:14 +0000
+
 tr181-mqtt (2.12.10) unstable; urgency=medium
 
   * [V12][MQTT]: Very low frequency of Retry Mechanism

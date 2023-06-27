@@ -5,12 +5,14 @@ ulimit -c ${ULIMIT_CONFIGURATION:-0}
 case $1 in
     start|boot)
         source /etc/environment
+        if [ -s /var/run/tr181-mqtt.pid ] && [ -d "/proc/$(cat /var/run/tr181-mqtt.pid)/fdinfo" ]; then
+           echo "tr181-mqtt is already started"
+           exit 0
+        fi
         tr181-mqtt -D
         ;;
     stop)
-        if [ -f /var/run/tr181-mqtt.pid ]; then
-            kill `cat /var/run/tr181-mqtt.pid`
-        fi
+        killall tr181-mqtt
         ;;
     debuginfo)
         ubus-cli "MQTT.?"

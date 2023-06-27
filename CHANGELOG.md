@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.11 - 2023-06-27(07:50:13 +0000)
+
+### Other
+
+- [CR9HF] - Multiple tr181-mqtt sessions running
+
 ## Release v2.12.10 - 2023-06-23(08:27:21 +0000)
 
 ### Fixes
