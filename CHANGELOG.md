@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.12.13 - 2023-07-06(08:06:42 +0000)
+
+### Fixes
+
+- [REGRESSION][USP][CDROUTER] usp-endpoint-id missing in the MQTT CONNECT packet
+
+## Release v2.12.12 - 2023-07-03(13:27:05 +0000)
+
+### Fixes
+
+- Init script has no shutdown function
+
 ## Release v2.12.11 - 2023-06-27(07:50:13 +0000)
 
 ### Other

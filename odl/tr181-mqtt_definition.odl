@@ -181,7 +181,7 @@
             }
 
             %persistent object UserProperty[] {
-                on action add-inst call assign_default_string "Topic";
+                on action add-inst call assign_default_string "Name";
                 %persistent %unique %key string Alias {
                     userflags %upc;
                 }

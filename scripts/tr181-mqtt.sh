@@ -1,6 +1,7 @@
 #!/bin/sh
 [ -f /etc/environment ] && source /etc/environment
 ulimit -c ${ULIMIT_CONFIGURATION:-0}
+name="tr181-mqtt"
 
 case $1 in
     start|boot)
@@ -11,8 +12,12 @@ case $1 in
         fi
         tr181-mqtt -D
         ;;
-    stop)
-        killall tr181-mqtt
+    stop|shutdown)
+        if [ -f /var/run/${name}.pid ]; then
+            kill `cat /var/run/${name}.pid`
+        else
+            killall ${name}
+        fi
         ;;
     debuginfo)
         ubus-cli "MQTT.?"
