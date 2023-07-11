@@ -71,7 +71,6 @@
 #include "mqtt_interface.h"
 
 #include "mock.h"
-#include "imtp_mock.h"
 #include "test_mqtt_issue_28.h"
 #include "test_common.h"
 

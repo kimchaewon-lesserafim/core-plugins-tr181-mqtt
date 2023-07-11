@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.0.0 - 2023-07-11(11:27:42 +0000)
+
+### Breaking
+
+- [IMTP] Implement IMTP communication as specified in TR-369
+
 ## Release v2.12.13 - 2023-07-06(08:06:42 +0000)
 
 ### Fixes

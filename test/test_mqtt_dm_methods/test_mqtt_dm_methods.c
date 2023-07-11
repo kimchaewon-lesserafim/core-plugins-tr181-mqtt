@@ -68,7 +68,6 @@
 #include "mqtt_interface.h"
 
 #include "mock.h"
-#include "imtp_mock.h"
 #include "amxb_mock.h"
 #include "test_mqtt_dm_methods.h"
 #include "test_common.h"
@@ -260,7 +259,7 @@ void test_can_read_accepted(UNUSED void** state) {
 
     will_return(__wrap_amxb_read_raw, 1);
     will_return(__wrap_amxb_read_raw, 1);
-    will_return(__wrap_amxb_read_raw, 158);
+    will_return(__wrap_amxb_read_raw, 149);
 
     // mqtt_imtp_accepted_read
     connection->reader(connection->fd, imtp);
@@ -289,9 +288,9 @@ void test_can_read_in_parts(UNUSED void** state) {
 
     will_return(__wrap_amxb_read_raw, 1);   // build expected tlv
     will_return(__wrap_amxb_read_raw, 2);   // copy part of it
-    will_return(__wrap_amxb_read_raw, 148); // bytes to copy
+    will_return(__wrap_amxb_read_raw, 139); // bytes to copy
     will_return(__wrap_amxb_read_raw, 0);   // offset
-    will_return(__wrap_amxb_read_raw, 148); // return value
+    will_return(__wrap_amxb_read_raw, 139); // return value
 
     // mqtt_imtp_accepted_read
     connection->reader(connection->fd, imtp);
@@ -299,7 +298,7 @@ void test_can_read_in_parts(UNUSED void** state) {
     will_return(__wrap_amxb_read_raw, 1);   // build expected tlv
     will_return(__wrap_amxb_read_raw, 2);   // copy part of it
     will_return(__wrap_amxb_read_raw, 10);  // bytes to copy
-    will_return(__wrap_amxb_read_raw, 148); // offset
+    will_return(__wrap_amxb_read_raw, 139); // offset
     will_return(__wrap_amxb_read_raw, 10);  // return value
 
     // mqtt_imtp_accepted_read

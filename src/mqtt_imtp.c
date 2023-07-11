@@ -61,6 +61,7 @@
 #define _POSIX_C_SOURCE 200809L // needed for strdup
 #include <stdlib.h>
 #include <string.h>
+#include <arpa/inet.h>
 
 #include <debug/sahtrace.h>
 
@@ -68,11 +69,11 @@
 #include "mqtt_interface.h"
 #include "mqtt_imtp.h"
 
-static void mqtt_imtp_unpack_usp_props(const imtp_tlv_t* tlv, amxc_var_t* usp_props) {
+static void mqtt_imtp_unpack_usp_props(const imtp_frame_t* frame, amxc_var_t* usp_props) {
     const imtp_tlv_t* tlv_json = NULL;
     char* json_buffer = NULL;
 
-    tlv_json = imtp_message_get_first_tlv(tlv, imtp_tlv_type_mqtt_props);
+    tlv_json = imtp_frame_get_first_tlv(frame, imtp_tlv_type_mqtt_props);
     when_null(tlv_json, exit);
 
     json_buffer = (char*) calloc(1, tlv_json->length + 1);
@@ -88,21 +89,15 @@ exit:
     return;
 }
 
-static int mqtt_imtp_unpack_tlv(const imtp_tlv_t* tlv,
-                                char** topic,
-                                char** json_string,
-                                const imtp_tlv_t** protobuf,
-                                amxc_var_t* usp_props) {
+static int mqtt_imtp_unpack_frame(const imtp_frame_t* frame,
+                                  char** topic,
+                                  char** json_string,
+                                  const imtp_tlv_t** protobuf,
+                                  amxc_var_t* usp_props) {
     int retval = 0;
     const imtp_tlv_t* tlv_next = NULL;
 
-    if(tlv->type != imtp_tlv_type_head) {
-        SAH_TRACEZ_ERROR(ME, "TLV does not start with correct type: [%d]", tlv->type);
-        retval = -1;
-        goto exit;
-    }
-
-    tlv_next = imtp_message_get_first_tlv(tlv, imtp_tlv_type_topic);
+    tlv_next = imtp_frame_get_first_tlv(frame, imtp_tlv_type_topic);
     if(tlv_next != NULL) {
         (*topic) = (char*) calloc(1, tlv_next->length + 1);
         when_null(*topic, exit);
@@ -112,7 +107,7 @@ static int mqtt_imtp_unpack_tlv(const imtp_tlv_t* tlv,
         goto exit;
     }
 
-    tlv_next = imtp_message_get_first_tlv(tlv, imtp_tlv_type_json);
+    tlv_next = imtp_frame_get_first_tlv(frame, imtp_tlv_type_json);
     if(tlv_next != NULL) {
         SAH_TRACEZ_INFO(ME, "Found TLV of type JSON");
         (*json_string) = (char*) calloc(1, tlv_next->length + 1);
@@ -120,13 +115,13 @@ static int mqtt_imtp_unpack_tlv(const imtp_tlv_t* tlv,
         strncpy((*json_string), (char*) tlv_next->value + tlv_next->offset, tlv_next->length);
     }
 
-    tlv_next = imtp_message_get_first_tlv(tlv, imtp_tlv_type_protobuf_bytes);
+    tlv_next = imtp_frame_get_first_tlv(frame, imtp_tlv_type_protobuf_bytes);
     if(tlv_next != NULL) {
         SAH_TRACEZ_INFO(ME, "Found TLV of type protobuf");
         *protobuf = tlv_next;
     }
 
-    mqtt_imtp_unpack_usp_props(tlv, usp_props);
+    mqtt_imtp_unpack_usp_props(frame, usp_props);
 
     retval = 0;
 exit:
@@ -185,11 +180,12 @@ exit:
 static int mqtt_imtp_read_fd(mqtt_imtp_t* imtp) {
     int retval = -1;
     int header_len = 8;
-    imtp_tlv_type_t tlv_type = imtp_tlv_type_head;
-    uint32_t imtp_len = 0;
+    uint32_t len_nbo = 0;
+    uint32_t msg_len = 0;
 
     if(imtp->buffer == NULL) {
         imtp->buffer = calloc(1, header_len);
+        when_null(imtp->buffer, exit);
     }
 
     if(imtp->read_len < header_len) {
@@ -197,17 +193,14 @@ static int mqtt_imtp_read_fd(mqtt_imtp_t* imtp) {
         when_failed(retval, exit);
     }
 
-    retval = -1;
-    memcpy(&tlv_type, imtp->buffer, 4);
-    when_true(tlv_type != imtp_tlv_type_head, exit);
-    memcpy(&imtp_len, imtp->buffer + 4, 4);
-    when_true(imtp_len < 8, exit);
+    memcpy(&len_nbo, imtp->buffer + 4, 4);
+    msg_len = ntohl(len_nbo);
 
     // Only realloc memory once; not if this was already done previously
     if(imtp->read_len == header_len) {
-        uint8_t* ptr = (uint8_t*) realloc(imtp->buffer, imtp_len + header_len);
+        uint8_t* ptr = (uint8_t*) realloc(imtp->buffer, msg_len + header_len);
         if(ptr == NULL) {
-            SAH_TRACEZ_ERROR(ME, "Unable to realloc %d bytes", imtp_len + header_len);
+            SAH_TRACEZ_ERROR(ME, "Unable to realloc %d bytes", msg_len + header_len);
             mqtt_imtp_reset(imtp);
             retval = -1;
             goto exit;
@@ -216,13 +209,13 @@ static int mqtt_imtp_read_fd(mqtt_imtp_t* imtp) {
         }
     }
 
-    retval = mqtt_imtp_read_part(imtp, imtp_len - imtp->read_len + header_len);
+    retval = mqtt_imtp_read_part(imtp, msg_len - imtp->read_len + header_len);
 
 exit:
     return retval;
 }
 
-static int mqtt_imtp_unpack_and_publish(mqtt_client_t* client, const imtp_tlv_t* tlv) {
+static int mqtt_imtp_unpack_and_publish(mqtt_client_t* client, const imtp_frame_t* frame) {
     int retval = -1;
     const imtp_tlv_t* tlv_protobuf = NULL;
     char* topic = NULL;
@@ -232,7 +225,7 @@ static int mqtt_imtp_unpack_and_publish(mqtt_client_t* client, const imtp_tlv_t*
 
     amxc_var_init(&usp_props);
 
-    retval = mqtt_imtp_unpack_tlv(tlv, &topic, &json_string, &tlv_protobuf, &usp_props);
+    retval = mqtt_imtp_unpack_frame(frame, &topic, &json_string, &tlv_protobuf, &usp_props);
     when_failed(retval, exit);
 
     if(topic == NULL) {
@@ -271,19 +264,19 @@ exit:
 static void mqtt_imtp_accepted_read(int fd, void* priv) {
     int retval = -1;
     mqtt_imtp_t* imtp = (mqtt_imtp_t*) priv;
-    imtp_tlv_t* tlv = NULL;
+    imtp_frame_t* frame = NULL;
     SAH_TRACEZ_INFO(ME, "Incoming message on fd: [%d]", fd);
 
     retval = mqtt_imtp_read_fd(imtp);
     when_failed(retval, exit);
 
-    retval = imtp_message_parse(&tlv, imtp->buffer);
+    retval = imtp_frame_parse(&frame, imtp->buffer);
     if(retval < 0) {
-        SAH_TRACEZ_ERROR(ME, "Unable to parse TLV message");
+        SAH_TRACEZ_ERROR(ME, "Unable to parse UDS frame message");
         goto exit;
     }
 
-    mqtt_imtp_unpack_and_publish(imtp->client, tlv);
+    mqtt_imtp_unpack_and_publish(imtp->client, frame);
 
 exit:
     if(retval != 1) { // If read finished, reset imtp buffer (freeing memory will be done with imtp_tlv_delete)
@@ -296,29 +289,30 @@ exit:
         amxb_free(&imtp->accepted_ctx);
         imtp->accepted_ctx = NULL;
     }
-    imtp_tlv_delete(&tlv);
+    imtp_frame_delete(&frame);
     return;
 }
 
-static void mqtt_imtp_build_tlv_pbuf(imtp_tlv_t** tlv, char* topic, char* pattern, void* payload, int payloadlen) {
-    imtp_tlv_t* tlv_head = NULL;
+static void mqtt_imtp_build_frame_pbuf(imtp_frame_t** frame,
+                                       char* topic,
+                                       char* pattern,
+                                       void* payload,
+                                       int payloadlen) {
     imtp_tlv_t* tlv_protobuf = NULL;
 
-    imtp_tlv_new(&tlv_head, imtp_tlv_type_head, 0, NULL, 0, IMTP_TLV_TAKE);
+    imtp_frame_new(frame);
     imtp_tlv_new(&tlv_protobuf, imtp_tlv_type_protobuf_bytes, payloadlen, payload, 0, IMTP_TLV_COPY);
-    imtp_tlv_add(tlv_head, tlv_protobuf);
+    imtp_frame_tlv_add(*frame, tlv_protobuf);
     if(topic != NULL) {
         imtp_tlv_t* tlv_topic = NULL;
         imtp_tlv_new(&tlv_topic, imtp_tlv_type_topic, strlen(topic), topic, 0, IMTP_TLV_TAKE);
-        imtp_tlv_add(tlv_head, tlv_topic);
+        imtp_frame_tlv_add(*frame, tlv_topic);
     }
     if(pattern != NULL) {
         imtp_tlv_t* tlv_pattern = NULL;
         imtp_tlv_new(&tlv_pattern, imtp_tlv_type_pattern, strlen(pattern), pattern, 0, IMTP_TLV_COPY);
-        imtp_tlv_add(tlv_head, tlv_pattern);
+        imtp_frame_tlv_add(*frame, tlv_pattern);
     }
-
-    (*tlv) = tlv_head;
 }
 
 static bool mqtt_imtp_needs_message(csv_string_t reciever_types, const char* mqtt_type) {
@@ -422,7 +416,11 @@ static char* mqtt_imtp_get_matching_pattern(amxd_object_t* object, const char* t
 int mqtt_imtp_forward_message(amxd_object_t* obj, mqtt_imtp_t* imtp, mqtt_item_t* item) {
     int retval = -1;
     void* bmsg = NULL;
-    imtp_tlv_t* tlv = NULL;
+    imtp_frame_t* frame = NULL;
+    amxc_var_t* props = GET_ARG(&item->data, ITEMF_PROPS);
+    char* resp_topic = amxc_var_dyncast(cstring_t, GET_ARG(props, "response-topic"));
+    const char* topic = GET_CHAR(&item->data, "topic");
+    char* pattern = mqtt_imtp_get_matching_pattern(obj, topic);
 
     when_null(imtp->accepted_ctx, exit);
     // TODO determine type based on MQTT Content Type property
@@ -430,27 +428,17 @@ int mqtt_imtp_forward_message(amxd_object_t* obj, mqtt_imtp_t* imtp, mqtt_item_t
     // filled in by all 3rd party MQTT implementations
     when_false(mqtt_imtp_needs_message(imtp->receiver_types, "USP"), exit);
 
-    amxc_var_t* props = GET_ARG(&item->data, ITEMF_PROPS);
-    char* resp_topic = amxc_var_dyncast(cstring_t, GET_ARG(props, "response-topic"));
-    const char* topic = GET_CHAR(&item->data, "topic");
-    if((resp_topic == NULL) && (topic != NULL)) {
-        // Fix interoperability with different mqtt broker
-        // It will be freed by imtp_tlv_delete.
-        resp_topic = strdup(topic);
-    }
-    char* pattern = mqtt_imtp_get_matching_pattern(obj, topic);
-
     SAH_TRACEZ_INFO(ME, "Sending message to agent with response-topic %s pattern %s", resp_topic, pattern);
-    mqtt_imtp_build_tlv_pbuf(&tlv, resp_topic, pattern, item->payload, item->payloadlen);
-    imtp_message_to_bytes(tlv, &bmsg);
-    retval = write(amxb_get_fd(imtp->accepted_ctx), bmsg, tlv->length + 8);
+    mqtt_imtp_build_frame_pbuf(&frame, resp_topic, pattern, item->payload, item->payloadlen);
+    imtp_frame_to_bytes(frame, &bmsg);
+    retval = write(amxb_get_fd(imtp->accepted_ctx), bmsg, frame->length + 8);
     if(retval < 0) {
         SAH_TRACEZ_ERROR(ME, "Error sending tlv over uds");
     }
 
 exit:
     free(bmsg);
-    imtp_tlv_delete(&tlv);
+    imtp_frame_delete(&frame);
     return retval;
 }
 

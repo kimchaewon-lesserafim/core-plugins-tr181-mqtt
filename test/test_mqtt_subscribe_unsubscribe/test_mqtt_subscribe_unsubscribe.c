@@ -69,7 +69,6 @@
 
 #include "mock.h"
 #include "mosquitto_mock.h"
-#include "imtp_mock.h"
 #include "test_mqtt_subscribe_unsubscribe.h"
 #include "test_common.h"
 

@@ -70,12 +70,12 @@
 #include <amxc/amxc.h>
 #include <amxj/amxj_variant.h>
 
-#include <imtp/imtp_message.h>
+#include <imtp/imtp_frame.h>
 
 #include "mock.h"
 #include "amxb_mock.h"
 
-static void test_add_tlv_mqtt_props(imtp_tlv_t* tlv_head) {
+static void test_add_tlv_mqtt_props(imtp_frame_t* frame) {
     imtp_tlv_t* tlv_mqtt_props = NULL;
     amxc_var_t usp_props;
     amxc_var_t* user_props = NULL;
@@ -94,7 +94,7 @@ static void test_add_tlv_mqtt_props(imtp_tlv_t* tlv_head) {
 
     imtp_tlv_new(&tlv_mqtt_props, imtp_tlv_type_mqtt_props, strlen(json_str),
                  (char*) json_str, 0, IMTP_TLV_COPY);
-    imtp_tlv_add(tlv_head, tlv_mqtt_props);
+    imtp_frame_tlv_add(frame, tlv_mqtt_props);
 
     amxc_var_clean(&usp_props);
 }
@@ -126,7 +126,7 @@ void __wrap_amxb_free(UNUSED amxb_bus_ctx_t** ctx) {
 int __wrap_amxb_read_raw(UNUSED const amxb_bus_ctx_t* const ctx,
                          UNUSED void* buf,
                          UNUSED size_t count) {
-    imtp_tlv_t* tlv_head = NULL;
+    imtp_frame_t* frame = NULL;
     imtp_tlv_t* tlv_pbuf = NULL;
     imtp_tlv_t* tlv_topic = NULL;
     char bytes[4] = {1, 2, 3, 4};
@@ -141,30 +141,30 @@ int __wrap_amxb_read_raw(UNUSED const amxb_bus_ctx_t* const ctx,
         goto exit;
         break;
     case 1: // Expected TLV
-        imtp_tlv_new(&tlv_head, imtp_tlv_type_head, 0, NULL, 0, IMTP_TLV_TAKE);
+        imtp_frame_new(&frame);
         imtp_tlv_new(&tlv_topic, imtp_tlv_type_topic, strlen(topic), topic, 0, IMTP_TLV_COPY);
-        imtp_tlv_add(tlv_head, tlv_topic);
+        imtp_frame_tlv_add(frame, tlv_topic);
         imtp_tlv_new(&tlv_pbuf, imtp_tlv_type_protobuf_bytes, 4, bytes, 0, IMTP_TLV_COPY);
-        imtp_tlv_add(tlv_head, tlv_pbuf);
-        test_add_tlv_mqtt_props(tlv_head);
+        imtp_frame_tlv_add(frame, tlv_pbuf);
+        test_add_tlv_mqtt_props(frame);
         break;
     case 2: // TLV without head
         memcpy(buf, bytes, 4);
         goto exit;
         break;
     case 3: // TLV without topic
-        imtp_tlv_new(&tlv_head, imtp_tlv_type_head, 0, NULL, 0, IMTP_TLV_TAKE);
+        imtp_frame_new(&frame);
         break;
     case 4: // TLV without protobuf
-        imtp_tlv_new(&tlv_head, imtp_tlv_type_head, 0, NULL, 0, IMTP_TLV_TAKE);
+        imtp_frame_new(&frame);
         imtp_tlv_new(&tlv_topic, imtp_tlv_type_topic, strlen(topic), topic, 0, IMTP_TLV_COPY);
-        imtp_tlv_add(tlv_head, tlv_topic);
+        imtp_frame_tlv_add(frame, tlv_topic);
         break;
     default:
         break;
     }
 
-    imtp_message_to_bytes(tlv_head, &bmsg);
+    imtp_frame_to_bytes(frame, &bmsg);
 
     // Copy part of TLV message to output buffer
     rv = mock_type(int);
@@ -173,7 +173,7 @@ int __wrap_amxb_read_raw(UNUSED const amxb_bus_ctx_t* const ctx,
         memcpy(buf, bmsg, 8);
         break;
     case 1:
-        memcpy(buf, bmsg + 8, tlv_head->length);
+        memcpy(buf, bmsg + 8, frame->length);
         break;
     case 2:
         bytes_to_copy = mock_type(int);
@@ -185,6 +185,6 @@ int __wrap_amxb_read_raw(UNUSED const amxb_bus_ctx_t* const ctx,
 
 exit:
     free(bmsg);
-    imtp_tlv_delete(&tlv_head);
+    imtp_frame_delete(&frame);
     return mock_type(int);
 }

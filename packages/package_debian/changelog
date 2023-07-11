@@ -1,3 +1,9 @@
+tr181-mqtt (3.0.0) unstable; urgency=medium
+
+  * [IMTP] Implement IMTP communication as specified in TR-369
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 11 Jul 2023 11:27:43 +0000
+
 tr181-mqtt (2.12.13) unstable; urgency=medium
 
   * [REGRESSION][USP][CDROUTER] usp-endpoint-id missing in the MQTT CONNECT packet
