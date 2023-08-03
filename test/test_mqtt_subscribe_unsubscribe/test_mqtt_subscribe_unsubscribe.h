@@ -74,5 +74,6 @@ void test_add_enabled_subsriptions_on_enabled_client_subscribes(void** state);
 void test_disable_client_unsubscribes_reset_subscribed_subsriptions(void** state);
 void test_inflight_subscribes_are_cleaned_up(void** state);
 void test_receive_and_send_event(void** state);
+void test_client_auto_reconnect_no_clean_start(void** state);
 
 #endif // __TEST_MQTT_SUBSCRIBE_UNSUBSCRIBE_H__

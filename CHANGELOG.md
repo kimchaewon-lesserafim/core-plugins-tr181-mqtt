@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.0.1 - 2023-08-03(08:55:22 +0000)
+
+### Fixes
+
+- [USP] Activation is failing during onboarding state - Onboarding is not working after a Factory Reset
+
 ## Release v3.0.0 - 2023-07-11(11:27:42 +0000)
 
 ### Breaking

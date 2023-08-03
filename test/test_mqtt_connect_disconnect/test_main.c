@@ -83,7 +83,6 @@ int main(void) {
         cmocka_unit_test(test_client_tls_connection_invalid),
         cmocka_unit_test(test_client_connect_async),
         cmocka_unit_test(test_client_auto_reconnect_on_change),
-        cmocka_unit_test(test_client_reconnect_non_clean_start),
     };
     return cmocka_run_group_tests(tests, test_mqtt_setup, test_mqtt_teardown);
 }

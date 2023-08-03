@@ -126,7 +126,7 @@ int test_mqtt_teardown(UNUSED void** state) {
     amxd_dm_t* dm = mock_get_dm();
 
     assert_int_equal(_mqtt_main(1, dm, &parser), 0);
-    expect_any_count(__wrap_mosquitto_destroy, mosq, 8);
+    expect_any_count(__wrap_mosquitto_destroy, mosq, 7);
 
     amxo_parser_clean(&parser);
     mock_cleanup_dm();
@@ -1032,117 +1032,6 @@ void test_client_auto_reconnect_on_change(UNUSED void** state) {
     expect_any(__wrap_mosquitto_int_option, mosq);
     expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
     expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V5);
-
-    will_return(__wrap_ares_gethostbyname, 0);
-    expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
-    expect_string(__wrap_mosquitto_connect_bind_async_v5, host, new_broker);
-    expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
-    expect_value(__wrap_mosquitto_connect_bind_async_v5, keepalive, 60);
-    expect_any(__wrap_mosquitto_connect_bind_async_v5, bind_address);
-    expect_any(__wrap_mosquitto_connect_bind_async_v5, properties);
-    will_return(__wrap_mosquitto_connect_bind_async_v5, 0);
-
-    handle_events();
-    mqtt_ctrl_handle_item(mqtt_ctrl_fd(), NULL); // handle on_disconnect
-
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(client, "_get", &args, &ret), 0);
-    amxc_var_dump(&ret, STDOUT_FILENO);
-    params = GET_ARG(&ret, amxc_string_get(&client_path, 0));
-    assert_string_equal(GET_CHAR(params, "Status"), "Disabled");
-
-    handle_events();
-    read_sigalrm();
-    amxp_timers_calculate();
-    amxp_timers_check();
-    mqtt_ctrl_handle_item(mqtt_ctrl_fd(), NULL); // handle on_connect
-
-    assert_int_equal(amxd_object_invoke_function(client, "_get", &args, &ret), 0);
-    amxc_var_dump(&ret, STDOUT_FILENO);
-    params = GET_ARG(&ret, amxc_string_get(&client_path, 0));
-    assert_string_equal(GET_CHAR(params, "Status"), "Connected");
-
-    amxc_string_clean(&client_path);
-    amxd_trans_clean(&trans);
-    amxc_var_clean(&args);
-    amxc_var_clean(&ret);
-}
-
-// This is a copy of test_client_auto_reconnect_on_change with CleanStart = 0
-void test_client_reconnect_non_clean_start(UNUSED void** state) {
-    amxc_var_t args;
-    amxc_var_t ret;
-    amxd_trans_t trans;
-    amxc_var_t* params = NULL;
-    amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
-    amxc_string_t client_path;
-    const char* new_broker = "test.mosquitto.org";
-    const char* name = "MQTT-Test-clean-start";
-
-    amxc_string_init(&client_path, 0);
-    amxc_var_init(&args);
-    amxc_var_init(&ret);
-    amxd_trans_init(&trans);
-
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
-    amxc_var_add_key(bool, params, "Enable", true);
-    amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
-    amxc_var_add_key(cstring_t, params, "ClientID", name);
-    amxc_var_add_key(cstring_t, params, "Name", name);
-    amxc_var_add_key(cstring_t, params, "ProtocolVersion", "5.0");
-    amxc_var_add_key(bool, params, "CleanStart", false);
-    amxc_var_add_key(bool, params, "AutoReconnect", true);
-    assert_int_equal(amxd_object_invoke_function(client, "_add", &args, &ret), 0);
-
-    amxc_var_dump(&ret, STDOUT_FILENO);
-    amxc_string_setf(&client_path, "MQTT.Client.%d.", GET_UINT32(&ret, "index"));
-    client = amxd_dm_findf(mock_get_dm(), "%s", amxc_string_get(&client_path, 0));
-    assert_non_null(client);
-    assert_null(client->priv); // events not yet handled
-
-    expect_any(__wrap_mosquitto_new, id);
-    expect_any(__wrap_mosquitto_new, clean_session);
-    expect_any(__wrap_mosquitto_new, obj);
-    will_return(__wrap_mosquitto_new, true);
-
-    expect_any(__wrap_mosquitto_int_option, mosq);
-    expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
-    expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V5);
-
-    will_return(__wrap_ares_gethostbyname, 0);
-    expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
-    expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
-    expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
-    expect_value(__wrap_mosquitto_connect_bind_async_v5, keepalive, 60);
-    expect_any(__wrap_mosquitto_connect_bind_async_v5, bind_address);
-    expect_any(__wrap_mosquitto_connect_bind_async_v5, properties);
-    will_return(__wrap_mosquitto_connect_bind_async_v5, 0);
-
-    handle_events();
-
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    assert_int_equal(amxd_object_invoke_function(client, "_get", &args, &ret), 0);
-    amxc_var_dump(&ret, STDOUT_FILENO);
-    params = GET_ARG(&ret, amxc_string_get(&client_path, 0));
-    assert_string_equal(GET_CHAR(params, "Status"), "Connecting");
-
-    mqtt_ctrl_handle_item(mqtt_ctrl_fd(), NULL); // handle on_connect
-
-    assert_int_equal(amxd_object_invoke_function(client, "_get", &args, &ret), 0);
-    amxc_var_dump(&ret, STDOUT_FILENO);
-    params = GET_ARG(&ret, amxc_string_get(&client_path, 0));
-    assert_string_equal(GET_CHAR(params, "Status"), "Connected");
-
-    // Change the BrokerAddress and reconnect
-    amxd_trans_select_pathf(&trans, "%s", amxc_string_get(&client_path, 0));
-    amxd_trans_set_value(cstring_t, &trans, "BrokerAddress", new_broker);
-    assert_int_equal(amxd_trans_apply(&trans, mock_get_dm()), 0);
-
-    expect_any(__wrap_mosquitto_disconnect_v5, mosq);
-    expect_any(__wrap_mosquitto_disconnect_v5, reason_code);
-    expect_any(__wrap_mosquitto_disconnect_v5, properties);
-    will_return_always(__wrap_mosquitto_disconnect_v5, 0);
 
     will_return(__wrap_ares_gethostbyname, 0);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);

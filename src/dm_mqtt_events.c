@@ -280,13 +280,13 @@ static void mqtt_client_disconnected(mqtt_con_t* con,
             clean_session = GET_BOOL(&params, "CleanSession");
         }
         if(clean_session) {
-            mqtt_client_for_all(object,
-                                "Subscription.[Status == 'Subscribed'].",
-                                mqtt_client_sub_reset,
-                                &trans);
             client->con = NULL;
             mqtt_delete(&con);
         }
+        mqtt_client_for_all(object,
+                            "Subscription.[Status == 'Subscribed'].",
+                            mqtt_client_sub_reset,
+                            &trans);
         amxd_trans_apply(&trans, mqtt_get_dm());
     }
 

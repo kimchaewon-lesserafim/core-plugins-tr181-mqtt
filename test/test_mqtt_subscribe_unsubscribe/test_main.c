@@ -77,6 +77,7 @@ int main(void) {
         cmocka_unit_test(test_disable_client_unsubscribes_reset_subscribed_subsriptions),
         cmocka_unit_test(test_inflight_subscribes_are_cleaned_up),
         cmocka_unit_test(test_receive_and_send_event),
+        cmocka_unit_test(test_client_auto_reconnect_no_clean_start),
     };
     return cmocka_run_group_tests(tests, test_mqtt_setup, test_mqtt_teardown);
 }

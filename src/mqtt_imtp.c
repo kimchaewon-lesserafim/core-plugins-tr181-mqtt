@@ -210,6 +210,7 @@ static int mqtt_imtp_read_fd(mqtt_imtp_t* imtp) {
     }
 
     retval = mqtt_imtp_read_part(imtp, msg_len - imtp->read_len + header_len);
+    SAH_TRACEZ_INFO(ME, "Read %d bytes from fd", imtp->read_len);
 
 exit:
     return retval;
@@ -226,10 +227,10 @@ static int mqtt_imtp_unpack_and_publish(mqtt_client_t* client, const imtp_frame_
     amxc_var_init(&usp_props);
 
     retval = mqtt_imtp_unpack_frame(frame, &topic, &json_string, &tlv_protobuf, &usp_props);
-    when_failed(retval, exit);
+    when_failed_trace(retval, exit, ERROR, "Failed to unpack IMTP frame");
 
     if(topic == NULL) {
-        SAH_TRACEZ_WARNING(ME, "Not publishing, topic to publish on");
+        SAH_TRACEZ_WARNING(ME, "Not publishing, no topic to publish on");
         goto exit;
     }
 
@@ -268,7 +269,7 @@ static void mqtt_imtp_accepted_read(int fd, void* priv) {
     SAH_TRACEZ_INFO(ME, "Incoming message on fd: [%d]", fd);
 
     retval = mqtt_imtp_read_fd(imtp);
-    when_failed(retval, exit);
+    when_failed_trace(retval, exit, WARNING, "Read fd returned with %d", retval);
 
     retval = imtp_frame_parse(&frame, imtp->buffer);
     if(retval < 0) {
