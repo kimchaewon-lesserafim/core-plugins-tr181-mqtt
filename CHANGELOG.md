@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.0.2 - 2023-08-16(14:39:45 +0000)
+
+### Other
+
+- lib amx mqtt client only receives messages from tr181-mqtt with topic set to NULL
+
 ## Release v3.0.1 - 2023-08-03(08:55:22 +0000)
 
 ### Fixes

@@ -429,6 +429,11 @@ int mqtt_imtp_forward_message(amxd_object_t* obj, mqtt_imtp_t* imtp, mqtt_item_t
     // filled in by all 3rd party MQTT implementations
     when_false(mqtt_imtp_needs_message(imtp->receiver_types, "USP"), exit);
 
+    if((resp_topic == NULL) && (topic != NULL)) {
+        // Dirty fix -> needs to be updated with NET-4309
+        resp_topic = strdup(topic);
+    }
+
     SAH_TRACEZ_INFO(ME, "Sending message to agent with response-topic %s pattern %s", resp_topic, pattern);
     mqtt_imtp_build_frame_pbuf(&frame, resp_topic, pattern, item->payload, item->payloadlen);
     imtp_frame_to_bytes(frame, &bmsg);

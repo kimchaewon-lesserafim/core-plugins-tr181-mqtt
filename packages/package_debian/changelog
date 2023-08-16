@@ -1,3 +1,9 @@
+tr181-mqtt (3.0.2) unstable; urgency=medium
+
+  * lib amx mqtt client only receives messages from tr181-mqtt with topic set to NULL
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 16 Aug 2023 14:39:45 +0000
+
 tr181-mqtt (3.0.1) unstable; urgency=medium
 
   * [USP] Activation is failing during onboarding state - Onboarding is not working after a Factory Reset
