@@ -454,6 +454,10 @@ int __wrap_mosquitto_send_connect(UNUSED struct mosquitto* mosq) {
     return 0;
 }
 
+int __wrap_mosquitto_string_option(UNUSED struct mosquitto* mosq, UNUSED enum mosq_opt_t option, UNUSED const char* value) {
+    return 0;
+}
+
 void mock_send_message(void* wm, void* priv, char* topic, char* payload) {
     struct __wrap_mosquitto* cwm = (struct __wrap_mosquitto*) wm;
     struct mosquitto_message msg;

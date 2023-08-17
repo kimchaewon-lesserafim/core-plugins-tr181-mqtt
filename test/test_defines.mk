@@ -40,6 +40,7 @@ MOCK_WRAP = mosquitto_lib_init \
 			mosquitto_loop_misc \
 			mosquitto_loop_write \
 			mosquitto_send_connect \
+			mosquitto_string_option \
 			amxb_listen \
 			amxb_accept \
 			amxb_get_fd \

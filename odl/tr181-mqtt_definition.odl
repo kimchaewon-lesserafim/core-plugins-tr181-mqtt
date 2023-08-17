@@ -228,6 +228,14 @@
             }
 
             /**
+                Enable/Disable SSLE Engine
+             */
+            %persistent %protected bool EnableSSLEEngine {
+                userflags %upc;
+                default false;
+            }
+
+            /**
              * Retransmission strategy to resolve BrokerAddress, comma separated list, expressed in milliseconds.
              * Every value expresses the interval since the previous transmission.
              * When the last value of the RetransmissionStrategy is reached, the client will keep retrying with this value.

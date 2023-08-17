@@ -100,6 +100,7 @@ int __wrap_mosquitto_tls_insecure_set(struct mosquitto* mosq, bool value);
 int __wrap_mosquitto_loop_misc(struct mosquitto* mosq);
 int __wrap_mosquitto_loop_write(struct mosquitto* mosq, int max_packets);
 int __wrap_mosquitto_send_connect(struct mosquitto* mosq);
+int __wrap_mosquitto_string_option(struct mosquitto* mosq, enum mosq_opt_t option, const char* value);
 
 void mock_send_message(void* wm, void* priv, char* topic, char* payload);
 #endif // __TEST_MOSQUITTO_MOCK_H__

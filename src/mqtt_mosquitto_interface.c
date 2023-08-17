@@ -73,6 +73,8 @@
 #include "dm_mqtt_utilities.h"
 #include "mqtt_client_connect.h"
 
+static const char* engine_id = NULL;
+
 static const char* mqtt_property_id_to_string(int id) {
     const char* rv = NULL;
     switch(id) {
@@ -532,6 +534,12 @@ err:
 void mqtt_init_lib(void) {
     mosquitto_lib_init();
     mqtt_ctrl_init();
+
+    engine_id = getenv("DEFAULT_SSL_ENGINE_ID");
+    if((engine_id == NULL) || (engine_id[0] == '\0')) {
+        SAH_TRACEZ_WARNING(ME, "Engine name fallback value is used, you should set environment variables");
+        engine_id = "ssle-client";
+    }
 }
 
 void mqtt_cleanup_lib(void) {
@@ -616,6 +624,7 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     const char* certfile = NULL;
     const char* keyfile = NULL;
     bool checkserverhostname = true;
+    bool enablessleengine = false;
 
     when_null(params, exit);
     when_null(con, exit);
@@ -624,6 +633,7 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     certfile = GET_CHAR(params, "ClientCertificate");
     keyfile = GET_CHAR(params, "PrivateKey");
     checkserverhostname = GET_BOOL(params, "CheckServerHostName");
+    enablessleengine = GET_BOOL(params, "EnableSSLEEngine");
 
     if((cafile != NULL) && !*cafile) {
         cafile = NULL;
@@ -656,13 +666,31 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     if(rv) {
         if(rv == MOSQ_ERR_INVAL) {
             SAH_TRACEZ_ERROR(ME, "tls set: file not found");
+            goto exit;
         } else {
             SAH_TRACEZ_ERROR(ME, "tls set: Error: %s", mosquitto_strerror(rv));
+            goto exit;
         }
     } else {
-        SAH_TRACEZ_INFO(ME, "tls set successfully done");
+        SAH_TRACEZ_INFO(ME, "tls parameters set successfully");
     }
 
+    if(enablessleengine) {
+        rv = mosquitto_string_option((struct mosquitto*) con->lib_data, MOSQ_OPT_TLS_ENGINE, engine_id);
+        if(rv != MOSQ_ERR_SUCCESS) {
+            SAH_TRACEZ_ERROR(ME, "Could not set SSL engine");
+            goto exit;
+        } else {
+            SAH_TRACEZ_INFO(ME, "TLS Engine set successfully done");
+        }
+
+        rv = mosquitto_string_option((struct mosquitto*) con->lib_data, MOSQ_OPT_TLS_KEYFORM, "engine");
+        if(rv != MOSQ_ERR_SUCCESS) {
+            SAH_TRACEZ_ERROR(ME, "Could not set TLS keyform");
+        } else {
+            SAH_TRACEZ_INFO(ME, "TLS Keyform set successfully done");
+        }
+    }
 exit:
     return rv;
 }
