@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.1.1 - 2023-08-18(10:22:15 +0000)
+
+### Fixes
+
+- [USP] The board fails to connect to the MQTT broker in TCP/IP
+
 ## Release v3.1.0 - 2023-08-17(10:23:47 +0000)
 
 ### Other

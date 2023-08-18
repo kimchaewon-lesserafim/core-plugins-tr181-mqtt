@@ -239,6 +239,10 @@ void mqtt_client_connect(amxd_object_t* object) {
         } else {
             clean_session = GET_BOOL(&params, "CleanSession");
         }
+        if((client->con != NULL) && (client->needs_clean_start)) {
+            mqtt_delete(&client->con);
+            client->needs_clean_start = false; // Reset until next change of TransportProtocol
+        }
         if(client->con == NULL) {
             if(mqtt_new(&(client)->con,
                         GET_CHAR(&params, "ClientID"),

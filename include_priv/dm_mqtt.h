@@ -128,6 +128,10 @@ void _mqtt_client_toggled(UNUSED const char* const sig_name,
                           const amxc_var_t* const data,
                           UNUSED void* const priv);
 
+void _mqtt_client_transport_protocol_toggle(UNUSED const char* const sig_name,
+                                            const amxc_var_t* const data,
+                                            UNUSED void* const priv);
+
 void _mqtt_client_added(const char* const sig_name,
                         const amxc_var_t* const data,
                         void* const priv);

@@ -283,6 +283,10 @@
         filter 'path matches "MQTT\.Client\.[0-9]+\.$" &&
                 contains("parameters.${prefix_}AutoReconnect")';
 
+    on event "dm:object-changed" call mqtt_client_transport_protocol_toggle
+        filter 'path matches "MQTT\.Client\.[0-9]+\.$" &&
+                contains("parameters.TransportProtocol")';
+
     on event "dm:object-changed" call mqtt_client_force_reconnect
         filter 'path matches "MQTT\.Client\.[0-9]+\.$" &&
                 contains("parameters.ForceReconnect")';

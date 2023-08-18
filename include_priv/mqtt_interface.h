@@ -167,6 +167,7 @@ typedef struct _mqtt_client {
     uint32_t nbr_con_retries;
     mqtt_client_interface_t interface;
     dns_query_t dns_query;          // Used to keep track of things related to the dns lookup of the BrokerAddress
+    bool needs_clean_start;         // Used to check if cleaning the connection is needed
 } mqtt_client_t;
 
 typedef struct _mqtt_imtp {

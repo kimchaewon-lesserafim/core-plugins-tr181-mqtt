@@ -313,6 +313,19 @@ void _mqtt_start(UNUSED const char* const sig_name,
     amxd_object_for_all(clients, "*", mqtt_client_auto_reconnect_configure, NULL);
 }
 
+void _mqtt_client_transport_protocol_toggle(UNUSED const char* const sig_name,
+                                            const amxc_var_t* const data,
+                                            UNUSED void* const priv) {
+    amxd_dm_t* dm = mqtt_get_dm();
+    amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
+    when_null(object, exit);
+    mqtt_client_t* client = (mqtt_client_t*) object->priv;
+    when_null(client, exit);
+    client->needs_clean_start = true;
+exit:
+    return;
+}
+
 void _mqtt_client_toggled(UNUSED const char* const sig_name,
                           const amxc_var_t* const data,
                           UNUSED void* const priv) {
