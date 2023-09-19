@@ -14,6 +14,11 @@
         level = 200
     };
     trace-zones = {"mqtt_client" = 200, "imtp" = 200};
+
+    pcm_svc_config = {
+        "Objects" = "MQTT",
+        "BackupFiles" = "tr181-mqtt"
+    };	
 }
 
 import "${name}.so" as "${name}";
@@ -31,4 +36,5 @@ include "${name}-storage-odl.odl";
 %populate {
     //on event "*" call print_event;
 }
+#include "mod_pcm_svc.odl";
 
