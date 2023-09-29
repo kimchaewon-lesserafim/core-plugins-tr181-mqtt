@@ -1,3 +1,9 @@
+tr181-mqtt (3.1.3) unstable; urgency=medium
+
+  * Reenable persistency for tr181-mqtt
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 29 Sep 2023 14:09:00 +0000
+
 tr181-mqtt (3.1.2) unstable; urgency=medium
 
   * [tr181-pcm] All the plugins that are register to PCM should set the pcm_svc_config

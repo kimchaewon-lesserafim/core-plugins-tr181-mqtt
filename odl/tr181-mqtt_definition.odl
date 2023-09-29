@@ -18,7 +18,7 @@
                 userflags %upc;
                 on action validate call check_maximum_length 64;
             }
-            bool Enable = false;
+            %persistent bool Enable = false;
             %read-only string Status {
                 default "Disabled";
                 on action validate call check_enum 

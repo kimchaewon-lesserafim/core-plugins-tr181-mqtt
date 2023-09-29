@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.1.3 - 2023-09-29(14:08:59 +0000)
+
+### Other
+
+- Reenable persistency for tr181-mqtt
+
 ## Release v3.1.2 - 2023-09-19(15:10:56 +0000)
 
 ### Fixes
