@@ -1,3 +1,5 @@
+#include "mod_sahtrace.odl";
+
 %config {
     // Application name
     name = "tr181-mqtt";
@@ -11,9 +13,9 @@
     // Other options
     sahtrace = {
         type = "auto",
-        level = 200
+        level = "${default_log_level}"
     };
-    trace-zones = {"mqtt_client" = 200, "imtp" = 200};
+    trace-zones = {"mqtt_client" = "${default_trace_zone_level}", "imtp" = "${default_trace_zone_level}"};
 
     pcm_svc_config = {
         "Objects" = "MQTT",
@@ -24,7 +26,6 @@
 import "${name}.so" as "${name}";
 import "mod-dmext.so";
 
-#include "mod_sahtrace.odl";
 #include "${name}_extra.odl";
 include "${name}_definition.odl";
 include "${name}-storage-odl.odl";
