@@ -176,12 +176,12 @@ void test_dns_resolution_can_fail(UNUSED void** state) {
     will_return(__wrap_ares_gethostbyname, -1);
 
     // Check that number of connections before ares fails is the same as after
-    num_cons_before = amxc_llist_size(parser.connections);
+    num_cons_before = amxc_llist_size(amxo_parser_get_connections(&parser));
     printf("Number of amxo connections is: %d\n", num_cons_before);
     fflush(stdout);
     handle_events();
 
-    num_cons_after = amxc_llist_size(parser.connections);
+    num_cons_after = amxc_llist_size(amxo_parser_get_connections(&parser));
     printf("Number of amxo connections is: %d\n", num_cons_after);
     fflush(stdout);
     assert_int_equal(num_cons_before, num_cons_after);
