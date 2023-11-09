@@ -63,11 +63,15 @@
 
 #include "mock.h"
 #include "amxb_mock.h"
+#include "imtp_mock.h"
 #include "test_mqtt_dm_methods.h"
 #include "test_common.h"
 
 static amxo_parser_t parser;
 static const char* odl_defs = "../../odl/tr181-mqtt_definition.odl";
+static int listen_fd = 123;
+static int accept_fd_1 = 456;
+static int accept_fd_2 = 789;
 
 static amxd_object_t* add_enabled_client(void) {
     amxc_var_t args;
@@ -109,10 +113,6 @@ static amxd_object_t* add_enabled_client(void) {
     expect_any(__wrap_mosquitto_connect_bind_async_v5, bind_address);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, properties);
     will_return(__wrap_mosquitto_connect_bind_async_v5, 0);
-
-    expect_any(__wrap_mosquitto_loop_write, mosq);
-    expect_value(__wrap_mosquitto_loop_write, max_packets, 20);
-    expect_any(__wrap_mosquitto_loop_misc, mosq);
 
     handle_events();
     read_sigalrm();
@@ -179,7 +179,7 @@ int test_mqtt_teardown(UNUSED void** state) {
     // mqtt_imtp_connection_clean_up
     // Connection 1 has no listen ctx (cleaned after accepting) and no accepted ctx (cleaned after invalid read)
     // Connection 2 has no listen ctx (cleaned after accepting), but does have accepted ctx
-    will_return(__wrap_amxb_get_fd, 666); // value of accepted fd does not matter
+    will_return(__wrap_imtp_connection_get_fd, accept_fd_2);
     expect_any_count(__wrap_mosquitto_destroy, mosq, 1);
     mock_cleanup_dm();                    // will trigger mqtt_instance_cleanup
 
@@ -199,8 +199,7 @@ void test_client_create_listen_socket(UNUSED void** state) {
     object = amxd_dm_findf(mock_get_dm(), "MQTT.Client.1.");
     assert_non_null(object);
 
-    will_return(__wrap_amxb_listen, 0);
-    will_return(__wrap_amxb_get_fd, 123);
+    will_return(__wrap_imtp_connection_get_fd, listen_fd);
     assert_int_equal(_Client_CreateListenSocket(object, NULL, &args, &ret), 0);
 
     amxc_var_clean(&args);
@@ -224,7 +223,7 @@ void test_can_accept_socket_connection(UNUSED void** state) {
     connection = amxo_connection_get_first(mqtt_get_parser(), CON_LISTEN);
     assert_non_null(connection);
 
-    will_return(__wrap_amxb_get_fd, connection->fd);
+    will_return(__wrap_imtp_connection_get_fd, accept_fd_1);
 
     // mqtt_imtp_connection_accept
     connection->reader(connection->fd, imtp);
@@ -247,13 +246,7 @@ void test_can_read_accepted(UNUSED void** state) {
     connection = amxo_connection_get_first(mqtt_get_parser(), CON_ACCEPTED);
     assert_non_null(connection);
 
-    will_return(__wrap_amxb_read_raw, 1);
-    will_return(__wrap_amxb_read_raw, 0);
-    will_return(__wrap_amxb_read_raw, 8);
-
-    will_return(__wrap_amxb_read_raw, 1);
-    will_return(__wrap_amxb_read_raw, 1);
-    will_return(__wrap_amxb_read_raw, 149);
+    will_return(__wrap_imtp_connection_read_frame, 0);
 
     // mqtt_imtp_accepted_read
     connection->reader(connection->fd, imtp);
@@ -276,24 +269,12 @@ void test_can_read_in_parts(UNUSED void** state) {
     connection = amxo_connection_get_first(mqtt_get_parser(), CON_ACCEPTED);
     assert_non_null(connection);
 
-    will_return(__wrap_amxb_read_raw, 1);
-    will_return(__wrap_amxb_read_raw, 0);
-    will_return(__wrap_amxb_read_raw, 8);
-
-    will_return(__wrap_amxb_read_raw, 1);   // build expected tlv
-    will_return(__wrap_amxb_read_raw, 2);   // copy part of it
-    will_return(__wrap_amxb_read_raw, 139); // bytes to copy
-    will_return(__wrap_amxb_read_raw, 0);   // offset
-    will_return(__wrap_amxb_read_raw, 139); // return value
+    will_return(__wrap_imtp_connection_read_frame, 1);
 
     // mqtt_imtp_accepted_read
     connection->reader(connection->fd, imtp);
 
-    will_return(__wrap_amxb_read_raw, 1);   // build expected tlv
-    will_return(__wrap_amxb_read_raw, 2);   // copy part of it
-    will_return(__wrap_amxb_read_raw, 10);  // bytes to copy
-    will_return(__wrap_amxb_read_raw, 139); // offset
-    will_return(__wrap_amxb_read_raw, 10);  // return value
+    will_return(__wrap_imtp_connection_read_frame, 0);
 
     // mqtt_imtp_accepted_read
     connection->reader(connection->fd, imtp);
@@ -316,8 +297,7 @@ void test_client_can_create_second_connection(UNUSED void** state) {
     object = amxd_dm_findf(mock_get_dm(), "MQTT.Client.1.");
     assert_non_null(object);
 
-    will_return(__wrap_amxb_listen, 0);
-    will_return(__wrap_amxb_get_fd, 456);
+    will_return(__wrap_imtp_connection_get_fd, listen_fd);
     assert_int_equal(_Client_CreateListenSocket(object, NULL, &args, &ret), amxd_status_ok);
 
     cl = (mqtt_client_t*) object->priv;
@@ -334,7 +314,7 @@ void test_client_can_create_second_connection(UNUSED void** state) {
     amxo_connection_get_next(mqtt_get_parser(), connection, CON_LISTEN);
     assert_non_null(connection);
 
-    will_return(__wrap_amxb_get_fd, connection->fd);
+    will_return(__wrap_imtp_connection_get_fd, accept_fd_2);
 
     // mqtt_imtp_connection_accept
     connection->reader(connection->fd, imtp);
@@ -361,8 +341,7 @@ void test_invalid_read_closes_connection(UNUSED void** state) {
     assert_non_null(connection);
 
     // Error reading
-    will_return(__wrap_amxb_read_raw, 0);
-    will_return(__wrap_amxb_read_raw, 0);
+    will_return(__wrap_imtp_connection_read_frame, -1);
     // mqtt_imtp_accepted_read
     connection->reader(connection->fd, imtp);
 }

@@ -195,10 +195,6 @@ void test_can_connect_client(UNUSED void** state) {
     expect_any(__wrap_mosquitto_connect_bind_async_v5, properties);
     will_return(__wrap_mosquitto_connect_bind_async_v5, 0);
 
-    expect_any(__wrap_mosquitto_loop_write, mosq);
-    expect_value(__wrap_mosquitto_loop_write, max_packets, 20);
-    expect_any(__wrap_mosquitto_loop_misc, mosq);
-
     handle_events();
     read_sigalrm();
     amxp_timers_calculate();

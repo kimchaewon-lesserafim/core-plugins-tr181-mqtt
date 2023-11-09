@@ -165,13 +165,11 @@ typedef struct _mqtt_client {
 } mqtt_client_t;
 
 typedef struct _mqtt_imtp {
-    amxc_llist_it_t it;             // linked list iterator to track several of these in mqtt_client_t
-    amxb_bus_ctx_t* listen_ctx;     // ptr to a bus context created with amxb_listen
-    amxb_bus_ctx_t* accepted_ctx;   // ptr to a bus context created with amxb_accept
-    uint8_t* buffer;                // buffer to save (partial) IMTP message
-    ssize_t read_len;               // keeps track of the number of bytes read for the current IMTP message
-    csv_string_t receiver_types;    // csv string indicating which types of MQTT messages the connected service wishes to receive
-    mqtt_client_t* client;          // pointer to client 'parent' struct
+    amxc_llist_it_t it;                 // linked list iterator to track several of these in mqtt_client_t
+    imtp_connection_t* listen_con;      // connection for the listen socket
+    imtp_connection_t* accepted_con;    // accepted connection
+    csv_string_t receiver_types;        // csv string indicating which types of MQTT messages the connected service wishes to receive
+    mqtt_client_t* client;              // pointer to client 'parent' struct
 } mqtt_imtp_t;
 
 typedef struct _mqtt_item {

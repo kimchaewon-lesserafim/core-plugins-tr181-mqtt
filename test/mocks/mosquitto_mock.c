@@ -432,13 +432,10 @@ int __wrap_mosquitto_tls_insecure_set(struct mosquitto* mosq, bool value) {
 }
 
 int __wrap_mosquitto_loop_misc(UNUSED struct mosquitto* mosq) {
-    check_expected_ptr(mosq);
     return 0;
 }
 
-int __wrap_mosquitto_loop_write(struct mosquitto* mosq, int max_packets) {
-    check_expected_ptr(mosq);
-    check_expected(max_packets);
+int __wrap_mosquitto_loop_write(UNUSED struct mosquitto* mosq, UNUSED int max_packets) {
     return 0;
 }
 

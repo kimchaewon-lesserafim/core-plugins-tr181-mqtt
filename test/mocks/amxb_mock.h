@@ -75,8 +75,4 @@ int __wrap_amxb_get_fd(amxb_bus_ctx_t* ctx);
 
 void __wrap_amxb_free(amxb_bus_ctx_t** ctx);
 
-int __wrap_amxb_read_raw(UNUSED const amxb_bus_ctx_t* const ctx,
-                         void* buf,
-                         size_t count);
-
 #endif

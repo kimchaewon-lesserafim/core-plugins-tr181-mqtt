@@ -20,7 +20,7 @@
     pcm_svc_config = {
         "Objects" = "MQTT",
         "BackupFiles" = "tr181-mqtt"
-    };	
+    };
 }
 
 import "${name}.so" as "${name}";

@@ -45,7 +45,6 @@ MOCK_WRAP = mosquitto_lib_init \
 			amxb_accept \
 			amxb_get_fd \
 			amxb_free \
-			amxb_read_raw \
 			netmodel_initialize \
 			netmodel_cleanup \
 			netmodel_openQuery_isUp \
@@ -57,7 +56,13 @@ MOCK_WRAP = mosquitto_lib_init \
 			ares_destroy \
 			ares_process_fd \
 			ares_gethostbyname \
-			inet_ntoa
+			inet_ntoa \
+			imtp_connection_listen \
+			imtp_connection_accept \
+			imtp_connection_get_fd \
+			imtp_connection_get_con \
+			imtp_connection_delete \
+			imtp_connection_read_frame
 
 
 WRAP_FUNC=-Wl,--wrap=

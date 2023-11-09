@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.0 - 2023-11-07(10:51:24 +0000)
+
+### Changes
+
+- [MQTT] Remove dependency on USP backend
+
 ## Release v3.1.4 - 2023-10-13(14:14:04 +0000)
 
 ### Changes

@@ -146,12 +146,12 @@ amxd_status_t _Client_CreateListenSocket(amxd_object_t* object,
         imtp->receiver_types = amxc_var_dyncast(cstring_t, receiver_types);
     }
 
-    retval = amxb_listen(&imtp->listen_ctx, uri);
+    retval = imtp_connection_listen(&imtp->listen_con, uri, NULL);
     when_failed(retval, exit);
 
-    SAH_TRACEZ_INFO(ME, "Start listening for connections on fd %d", amxb_get_fd(imtp->listen_ctx));
+    SAH_TRACEZ_INFO(ME, "Start listening for connections on fd %d", imtp_connection_get_fd(imtp->listen_con));
     amxo_connection_add(mqtt_get_parser(),
-                        amxb_get_fd(imtp->listen_ctx),
+                        imtp_connection_get_fd(imtp->listen_con),
                         mqtt_imtp_connection_accept,
                         NULL,
                         (amxo_con_type_t) CON_LISTEN,

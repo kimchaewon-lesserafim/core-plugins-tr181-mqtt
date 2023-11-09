@@ -69,31 +69,7 @@
 #include "mock.h"
 #include "amxb_mock.h"
 
-static void test_add_tlv_mqtt_props(imtp_frame_t* frame) {
-    imtp_tlv_t* tlv_mqtt_props = NULL;
-    amxc_var_t usp_props;
-    amxc_var_t* user_props = NULL;
-    const char* json_str;
-
-    amxc_var_init(&usp_props);
-    amxc_var_set_type(&usp_props, AMXC_VAR_ID_HTABLE);
-    user_props = amxc_var_add_key(amxc_htable_t, &usp_props, "user-props", NULL);
-
-    amxc_var_add_key(cstring_t, &usp_props, "response-topic", "reply-to-me");
-    amxc_var_add_key(cstring_t, &usp_props, "content-type", "application/vnd.bbf.usp.msg");
-    amxc_var_add_key(cstring_t, user_props, "usp-err-id", "to-id/msg-id");
-
-    amxc_var_cast(&usp_props, AMXC_VAR_ID_JSON);
-    json_str = amxc_var_constcast(jstring_t, &usp_props);
-
-    imtp_tlv_new(&tlv_mqtt_props, imtp_tlv_type_mqtt_props, strlen(json_str),
-                 (char*) json_str, 0, IMTP_TLV_COPY);
-    imtp_frame_tlv_add(frame, tlv_mqtt_props);
-
-    amxc_var_clean(&usp_props);
-}
-
-int __wrap_amxb_listen(UNUSED amxb_bus_ctx_t** ctx,
+int __wrap_amxb_listen(amxb_bus_ctx_t** ctx,
                        UNUSED const char* uri) {
     int rv = mock_type(int);
     if(rv == 0) {
@@ -117,68 +93,3 @@ void __wrap_amxb_free(UNUSED amxb_bus_ctx_t** ctx) {
     *ctx = NULL;
 }
 
-int __wrap_amxb_read_raw(UNUSED const amxb_bus_ctx_t* const ctx,
-                         UNUSED void* buf,
-                         UNUSED size_t count) {
-    imtp_frame_t* frame = NULL;
-    imtp_tlv_t* tlv_pbuf = NULL;
-    imtp_tlv_t* tlv_topic = NULL;
-    char bytes[4] = {1, 2, 3, 4};
-    char topic[] = "test/topic";
-    void* bmsg = NULL;
-    int offset = 0;
-    int bytes_to_copy = 0;
-
-    int rv = mock_type(int);
-    switch(rv) {
-    case 0:
-        goto exit;
-        break;
-    case 1: // Expected TLV
-        imtp_frame_new(&frame);
-        imtp_tlv_new(&tlv_topic, imtp_tlv_type_topic, strlen(topic), topic, 0, IMTP_TLV_COPY);
-        imtp_frame_tlv_add(frame, tlv_topic);
-        imtp_tlv_new(&tlv_pbuf, imtp_tlv_type_protobuf_bytes, 4, bytes, 0, IMTP_TLV_COPY);
-        imtp_frame_tlv_add(frame, tlv_pbuf);
-        test_add_tlv_mqtt_props(frame);
-        break;
-    case 2: // TLV without head
-        memcpy(buf, bytes, 4);
-        goto exit;
-        break;
-    case 3: // TLV without topic
-        imtp_frame_new(&frame);
-        break;
-    case 4: // TLV without protobuf
-        imtp_frame_new(&frame);
-        imtp_tlv_new(&tlv_topic, imtp_tlv_type_topic, strlen(topic), topic, 0, IMTP_TLV_COPY);
-        imtp_frame_tlv_add(frame, tlv_topic);
-        break;
-    default:
-        break;
-    }
-
-    imtp_frame_to_bytes(frame, &bmsg);
-
-    // Copy part of TLV message to output buffer
-    rv = mock_type(int);
-    switch(rv) {
-    case 0:
-        memcpy(buf, bmsg, 8);
-        break;
-    case 1:
-        memcpy(buf, bmsg + 8, frame->length);
-        break;
-    case 2:
-        bytes_to_copy = mock_type(int);
-        offset = mock_type(int);
-        memcpy(buf, bmsg + 8 + offset, bytes_to_copy);
-    default:
-        break;
-    }
-
-exit:
-    free(bmsg);
-    imtp_frame_delete(&frame);
-    return mock_type(int);
-}

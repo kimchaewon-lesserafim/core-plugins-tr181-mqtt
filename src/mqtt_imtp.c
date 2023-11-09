@@ -122,94 +122,6 @@ exit:
     return retval;
 }
 
-static void mqtt_imtp_reset(mqtt_imtp_t* imtp) {
-    when_null(imtp, exit);
-
-    free(imtp->buffer);
-    imtp->buffer = NULL;
-    imtp->read_len = 0;
-
-exit:
-    return;
-}
-
-/**
-   Returns:
-    0 in case len bytes could be read,
-    1 in case at least 1 byte, but fewer than len bytes could be read
-    -1 in case no bytes could be read (broken connection)
- */
-static int mqtt_imtp_read_part(mqtt_imtp_t* imtp, int len) {
-    int retval = -1;
-    int read_len = 0;
-
-    read_len = amxb_read_raw(imtp->accepted_ctx,
-                             imtp->buffer + imtp->read_len,
-                             len);
-    if(read_len <= 0) {
-        SAH_TRACEZ_ERROR(ME, "Error reading %d bytes of IMTP message, read_len = %d",
-                         len, read_len);
-        mqtt_imtp_reset(imtp);
-        retval = -1;
-        goto exit;
-    }
-
-    imtp->read_len += read_len;
-    if(read_len < len) {
-        retval = 1;
-        goto exit;
-    }
-
-    retval = 0;
-exit:
-    return retval;
-}
-
-/**
-   Returns:
-    0 in case full IMTP message could be read,
-    1 in case partial IMTP message could be read
-    -1 in case no bytes could be read (broken connection)
- */
-static int mqtt_imtp_read_fd(mqtt_imtp_t* imtp) {
-    int retval = -1;
-    int header_len = 8;
-    uint32_t len_nbo = 0;
-    uint32_t msg_len = 0;
-
-    if(imtp->buffer == NULL) {
-        imtp->buffer = calloc(1, header_len);
-        when_null(imtp->buffer, exit);
-    }
-
-    if(imtp->read_len < header_len) {
-        retval = mqtt_imtp_read_part(imtp, header_len - imtp->read_len);
-        when_failed(retval, exit);
-    }
-
-    memcpy(&len_nbo, imtp->buffer + 4, 4);
-    msg_len = ntohl(len_nbo);
-
-    // Only realloc memory once; not if this was already done previously
-    if(imtp->read_len == header_len) {
-        uint8_t* ptr = (uint8_t*) realloc(imtp->buffer, msg_len + header_len);
-        if(ptr == NULL) {
-            SAH_TRACEZ_ERROR(ME, "Unable to realloc %d bytes", msg_len + header_len);
-            mqtt_imtp_reset(imtp);
-            retval = -1;
-            goto exit;
-        } else {
-            imtp->buffer = ptr;
-        }
-    }
-
-    retval = mqtt_imtp_read_part(imtp, msg_len - imtp->read_len + header_len);
-    SAH_TRACEZ_INFO(ME, "Read %d bytes from fd", imtp->read_len);
-
-exit:
-    return retval;
-}
-
 static int mqtt_imtp_unpack_and_publish(mqtt_client_t* client, const imtp_frame_t* frame) {
     int retval = -1;
     const imtp_tlv_t* tlv_protobuf = NULL;
@@ -262,27 +174,17 @@ static void mqtt_imtp_accepted_read(int fd, void* priv) {
     imtp_frame_t* frame = NULL;
     SAH_TRACEZ_INFO(ME, "Incoming message on fd: [%d]", fd);
 
-    retval = mqtt_imtp_read_fd(imtp);
+    retval = imtp_connection_read_frame(imtp->accepted_con, &frame);
     when_failed_trace(retval, exit, WARNING, "Read fd returned with %d", retval);
-
-    retval = imtp_frame_parse(&frame, imtp->buffer);
-    if(retval < 0) {
-        SAH_TRACEZ_ERROR(ME, "Unable to parse UDS frame message");
-        goto exit;
-    }
 
     mqtt_imtp_unpack_and_publish(imtp->client, frame);
 
 exit:
-    if(retval != 1) { // If read finished, reset imtp buffer (freeing memory will be done with imtp_tlv_delete)
-        imtp->read_len = 0;
-        imtp->buffer = NULL;
-    }
     if(retval < 0) {
         SAH_TRACEZ_ERROR(ME, "Error reading data from socket, removing accepted connection");
         amxo_connection_remove(mqtt_get_parser(), fd);
-        amxb_free(&imtp->accepted_ctx);
-        imtp->accepted_ctx = NULL;
+        imtp_connection_delete(&imtp->accepted_con);
+        imtp->accepted_con = NULL;
     }
     imtp_frame_delete(&frame);
     return;
@@ -341,45 +243,46 @@ exit:
 static void mqtt_imtp_connection_clean_up(amxc_llist_it_t* it) {
     mqtt_imtp_t* imtp_con = (mqtt_imtp_t*) amxc_llist_it_get_data(it, mqtt_imtp_t, it);
 
-    if(imtp_con->listen_ctx != NULL) {
-        amxo_connection_remove(mqtt_get_parser(), amxb_get_fd(imtp_con->listen_ctx));
-        amxb_free(&imtp_con->listen_ctx);
+    if(imtp_con->listen_con != NULL) {
+        amxo_connection_remove(mqtt_get_parser(), imtp_connection_get_fd(imtp_con->listen_con));
+        imtp_connection_delete(&imtp_con->listen_con);
     }
-    if(imtp_con->accepted_ctx != NULL) {
-        amxo_connection_remove(mqtt_get_parser(), amxb_get_fd(imtp_con->accepted_ctx));
-        amxb_free(&imtp_con->accepted_ctx);
+    if(imtp_con->accepted_con != NULL) {
+        amxo_connection_remove(mqtt_get_parser(), imtp_connection_get_fd(imtp_con->listen_con));
+        imtp_connection_delete(&imtp_con->accepted_con);
     }
-    free(imtp_con->buffer);
     free(imtp_con->receiver_types);
-    imtp_con->buffer = NULL;
     free(imtp_con);
 }
 
 void mqtt_imtp_connection_accept(int fd, void* priv) {
-    int retval = -1;
     mqtt_imtp_t* imtp = (mqtt_imtp_t*) priv;
+    int fd_accept = -1;
 
-    retval = amxb_accept(imtp->listen_ctx, &imtp->accepted_ctx);
-    if(retval != 0) {
-        SAH_TRACEZ_WARNING(ME, "Failed to accept incoming connection, retval = [%d]", retval);
+    fd_accept = imtp_connection_accept(imtp->listen_con);
+    if(fd_accept < 0) {
+        SAH_TRACEZ_WARNING(ME, "Failed to accept incoming connection, retval = [%d]", fd_accept);
         goto exit;
     }
 
+    imtp->accepted_con = imtp_connection_get_con(fd_accept);
+    when_null(imtp->accepted_con, exit);
+
     // Stop listening for other connections
     amxo_connection_remove(mqtt_get_parser(), fd);
-    amxb_free(&imtp->listen_ctx);
-    imtp->listen_ctx = NULL;
+    imtp_connection_delete(&imtp->listen_con);
+    imtp->listen_con = NULL;
 
     // Add accepted connection to event loop
     amxo_connection_add(mqtt_get_parser(),
-                        amxb_get_fd(imtp->accepted_ctx),
+                        imtp_connection_get_fd(imtp->accepted_con),
                         mqtt_imtp_accepted_read,
                         NULL,
                         (amxo_con_type_t) CON_ACCEPTED,
                         imtp);
 
     SAH_TRACEZ_INFO(ME, "Accepted incoming connection on listen socket with fd: [%d]",
-                    amxb_get_fd(imtp->accepted_ctx));
+                    imtp_connection_get_fd(imtp->accepted_con));
 
 exit:
     return;
@@ -417,7 +320,7 @@ int mqtt_imtp_forward_message(amxd_object_t* obj, mqtt_imtp_t* imtp, mqtt_item_t
     const char* topic = GET_CHAR(&item->data, "topic");
     char* pattern = mqtt_imtp_get_matching_pattern(obj, topic);
 
-    when_null(imtp->accepted_ctx, exit);
+    when_null(imtp->accepted_con, exit);
     // TODO determine type based on MQTT Content Type property
     // Always assume USP for now, because we have no guarantees that this property is correctly
     // filled in by all 3rd party MQTT implementations
@@ -430,9 +333,8 @@ int mqtt_imtp_forward_message(amxd_object_t* obj, mqtt_imtp_t* imtp, mqtt_item_t
 
     SAH_TRACEZ_INFO(ME, "Sending message to agent with response-topic %s pattern %s", resp_topic, pattern);
     mqtt_imtp_build_frame_pbuf(&frame, resp_topic, pattern, item->payload, item->payloadlen);
-    imtp_frame_to_bytes(frame, &bmsg);
-    retval = write(amxb_get_fd(imtp->accepted_ctx), bmsg, frame->length + 8);
-    if(retval < 0) {
+    retval = imtp_connection_write_frame(imtp->accepted_con, frame);
+    if(retval != 0) {
         SAH_TRACEZ_ERROR(ME, "Error sending tlv over uds");
     }
 

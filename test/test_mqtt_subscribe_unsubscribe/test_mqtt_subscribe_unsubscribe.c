@@ -147,10 +147,6 @@ int test_mqtt_setup(UNUSED void** state) {
     expect_any_count(__wrap_mosquitto_connect_bind_async_v5, properties, 2);
     will_return_count(__wrap_mosquitto_connect_bind_async_v5, 0, 2);
 
-    expect_any(__wrap_mosquitto_loop_write, mosq);
-    expect_value(__wrap_mosquitto_loop_write, max_packets, 20);
-    expect_any(__wrap_mosquitto_loop_misc, mosq);
-
     handle_events();
     read_sigalrm();
     amxp_timers_calculate();
@@ -720,10 +716,6 @@ void test_client_auto_reconnect_no_clean_start(UNUSED void** state) {
     expect_any(__wrap_mosquitto_connect_bind_async_v5, bind_address);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, properties);
     will_return(__wrap_mosquitto_connect_bind_async_v5, 0);
-
-    expect_any(__wrap_mosquitto_loop_write, mosq);
-    expect_value(__wrap_mosquitto_loop_write, max_packets, 20);
-    expect_any(__wrap_mosquitto_loop_misc, mosq);
 
     handle_events();
     mqtt_ctrl_handle_item(mqtt_ctrl_fd(), NULL); // handle on_disconnect
