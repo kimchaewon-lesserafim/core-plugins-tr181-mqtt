@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.2 - 2023-11-28(11:23:37 +0000)
+
+### Other
+
+- Move component to prpl-foundation gitlab
+
 ## Release v3.2.1 - 2023-11-09(09:28:45 +0000)
 
 ### Other

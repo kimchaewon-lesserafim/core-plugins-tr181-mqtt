@@ -12,7 +12,7 @@ All members of our community are expected to follow our [Code of Conduct](https:
 
 - For new features/new code, make sure the code is covered by tests.
 - Make sure that the gitlab ci/cd pipeline succeeds.
-- Always start from an issue, check the [issue tracker](https://gitlab.com/groups/soft.at.home/-/issues). If no issue exists for your new feature/bug fix, just create one.
+- Always start from a jira ticket. If no ticket exists for your new feature/bug fix, just create one [here](https://prplfoundationcloud.atlassian.net/secure/CreateIssue!default.jspa).
 - Always document public API.
 - Make sure new code is following the [coding guidelines](https://gitlab.com/prpl-foundation/components/ambiorix/ambiorix/-/blob/main/doc/CODING_GUIDELINES.md).
 
@@ -26,7 +26,7 @@ As a rule of thumb, changes are obvious fixes if they do not introduce any new f
 
 ## Merge request
 
-- One merge request per jira ticket. The commit in the MR should follow the following syntax: `Commit title [suffix]`.
+- One merge request per jira ticket. The commit in the MR should follow the following syntax: `Issue: PCF-XXX Commit title [suffix]`.
 - Make sure your commit title is a good description of the changes done. Preferably add some small description to your commit as well.
 - Make sure your commit message contains one of the following suffixes: `[fix], [change], [break], [remove], [sec], [depr], [new], [other]`.
     - [new] → To be used when a new feature is added.
@@ -40,7 +40,7 @@ As a rule of thumb, changes are obvious fixes if they do not introduce any new f
 
 # How to report a bug
 
-Create a gitlab issue [here](https://gitlab.com/groups/soft.at.home/-/issues).
+Create a ticket in [jira](https://prplfoundationcloud.atlassian.net/secure/CreateIssue!default.jspa).
 
 Make sure to answer these five questions:
 

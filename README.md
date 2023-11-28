@@ -39,7 +39,7 @@ Note that a patched version of `mosquitto` is needed, because this contains 2 ex
     ```bash
     mkdir ~/workspace/amx/plugins
     cd ~/workspace/amx/plugins
-    git clone git@gitlab.com:soft.at.home/plugins/tr181-mqtt.git
+    git clone git@gitlab.com:prpl-foundation/components/core/plugins/tr181-mqtt.git
     ``` 
 
 1. Build it
