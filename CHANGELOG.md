@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.2.3 - 2023-12-08(14:17:51 +0000)
+
+### Other
+
+- [MQTT] Remove default client from odl file
+
 ## Release v3.2.2 - 2023-11-28(11:23:37 +0000)
 
 ### Other

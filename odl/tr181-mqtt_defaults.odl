@@ -1,8 +1,2 @@
 %populate {
-    object MQTT.Client {
-        instance add (0, "cpe-default", Name = "cpe-default") {
-            parameter BrokerAddress="broker.hivemq.com";
-            parameter Enable = false;
-        }
-    }
 }
