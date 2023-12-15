@@ -293,6 +293,7 @@ static void mqtt5_on_disconnect(UNUSED struct mosquitto* ctx,
 
     mqtt_item_t* item = NULL;
     mqtt_con_t* con = (mqtt_con_t*) priv;
+    when_null(con, exit);
 
     amxo_connection_remove(mqtt_get_parser(), con->mqtt_fd);
 
@@ -484,6 +485,7 @@ static void mqtt_setup_loop_misc(mqtt_con_t* con) {
     struct mosquitto* mosq = (struct mosquitto*) con->lib_data;
     amxp_timer_t* timer = NULL;
 
+    amxp_timer_delete(&con->misc_timer);
     amxp_timer_new(&timer, mqtt_handle_loop_misc, mosq);
     amxp_timer_set_interval(timer, 2000);
     amxp_timer_start(timer, 2000);

@@ -1,3 +1,9 @@
+tr181-mqtt (3.2.4) unstable; urgency=medium
+
+  * [KPN][AP] tr181-mqtt -D crash
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 15 Dec 2023 09:29:44 +0000
+
 tr181-mqtt (3.2.3) unstable; urgency=medium
 
   * [MQTT] Remove default client from odl file
