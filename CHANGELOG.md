@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.3.1 - 2024-01-22(07:33:31 +0000)
+
+### Other
+
+- [Events Log][System] Device Login
+
 ## Release v3.3.0 - 2024-01-17(09:30:56 +0000)
 
 ### New

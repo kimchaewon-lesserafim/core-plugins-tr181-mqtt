@@ -1,3 +1,9 @@
+tr181-mqtt (3.3.1) unstable; urgency=medium
+
+  * [Events Log][System] Device Login
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 22 Jan 2024 07:33:31 +0000
+
 tr181-mqtt (3.3.0) unstable; urgency=medium
 
   * Add tr181-device proxy odl files to components

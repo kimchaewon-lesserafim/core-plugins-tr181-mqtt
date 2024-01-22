@@ -66,6 +66,7 @@
 #include "dm_mqtt_utilities.h"
 #include "mqtt_interface.h"
 #include "mqtt_imtp.h"
+#include <debug/user_trace.h>
 
 static int mqtt_subscription_exists(mqtt_con_t* con, char* topic) {
     int retval = -1;
@@ -206,6 +207,7 @@ static void mqtt_client_connected(mqtt_con_t* con,
     when_null(object, exit);
     when_null(object->priv, exit);
     SAH_TRACEZ_INFO(ME, "enter client connected");
+    USER_TRACE_INFO(TRACE_CAT_SYSTEM, "Connection to broker established");
 
     amxd_trans_init(&trans);
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
