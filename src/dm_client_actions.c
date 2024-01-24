@@ -64,7 +64,7 @@
 
 amxd_status_t _mqtt_instance_is_valid(amxd_object_t* object,
                                       UNUSED amxd_param_t* param,
-                                      UNUSED amxd_action_t reason,
+                                      amxd_action_t reason,
                                       UNUSED const amxc_var_t* const args,
                                       UNUSED amxc_var_t* const retval,
                                       UNUSED void* priv) {
@@ -78,6 +78,9 @@ amxd_status_t _mqtt_instance_is_valid(amxd_object_t* object,
     const char* protocol_version = NULL;
 
     amxc_var_init(&params);
+    when_true_status(reason != action_object_validate, exit,
+                     status = amxd_status_function_not_implemented);
+
     amxd_object_get_params(object, &params, amxd_dm_access_protected);
 
     enabled = GET_BOOL(&params, "Enable");

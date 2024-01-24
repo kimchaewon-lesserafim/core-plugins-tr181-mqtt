@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.3.2 - 2024-01-24(09:21:47 +0000)
+
+### Fixes
+
+- Validate the reason a validation function is called
+
 ## Release v3.3.1 - 2024-01-22(07:33:31 +0000)
 
 ### Other
