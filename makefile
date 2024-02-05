@@ -31,7 +31,7 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)-storage-odl.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)-storage-odl.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/defaults.d/01_device-mqtt_mapping.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/extensions/01_device-mqtt_mapping.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(DEST)/etc/amx/$(COMPONENT)/defaults/odl/00_$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_extra.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_extra.odl
 	$(INSTALL) -D -p -m 0660 acl/operator/$(COMPONENT).json $(DEST)$(ACLDIR)/operator/$(COMPONENT).json
@@ -46,7 +46,7 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)-storage-odl.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)-storage-odl.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/defaults.d/01_device-mqtt_mapping.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/extensions/01_device-mqtt_mapping.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(PKGDIR)/etc/amx/$(COMPONENT)/defaults/odl/00_$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_extra.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_extra.odl
 	$(INSTALL) -D -p -m 0660 acl/operator/$(COMPONENT).json $(PKGDIR)$(ACLDIR)/operator/$(COMPONENT).json
