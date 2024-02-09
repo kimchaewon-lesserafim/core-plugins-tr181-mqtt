@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.4.1 - 2024-02-09(12:04:55 +0000)
+
+### Other
+
+- [AP Config] AP and HGW are not paired after the upgrade
+
 ## Release v3.4.0 - 2024-02-05(16:18:36 +0000)
 
 ### New
