@@ -203,6 +203,7 @@ void mqtt_client_reconnect_after_ev_loop(amxp_timer_t* timer, void* priv) {
 }
 
 void mqtt_client_connect(amxd_object_t* object) {
+    bool enable = false;
     char* status = NULL;
     mqtt_client_t* client = NULL;
     amxc_var_t params;
@@ -215,9 +216,10 @@ void mqtt_client_connect(amxd_object_t* object) {
 
     SAH_TRACEZ_INFO(ME, "mqtt client connect");
 
+    enable = amxd_object_get_value(bool, object, "Enable", NULL);
     status = amxd_object_get_value(cstring_t, object, "Status", NULL);
-    if((strcmp(status, "Connecting") == 0) ||
-       (strcmp(status, "Connected") == 0)) {
+    if(!enable || ((strcmp(status, "Connecting") == 0) ||
+                   (strcmp(status, "Connected") == 0))) {
         goto exit;
     }
     if((!client->interface.name) || (client->interface.isup)) {

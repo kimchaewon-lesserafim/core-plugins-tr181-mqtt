@@ -331,7 +331,11 @@ void _mqtt_client_toggled(UNUSED const char* const sig_name,
         mqtt_client_update(object);
         mqtt_client_connect(object);
     } else {
-        mqtt_client_disconnect(object);
+        char* status = amxd_object_get_value(cstring_t, object, "Status", NULL);
+        if(strcmp(status, "Disabled")) {
+            mqtt_client_disconnect(object);
+        }
+        free(status);
     }
 }
 
