@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.4.4 - 2024-04-11(07:55:48 +0000)
+
+### Fixes
+
+- [MQTT] Publish can fail, but reason is not shown
+
 ## Release v3.4.3 - 2024-04-10(07:09:53 +0000)
 
 ### Changes

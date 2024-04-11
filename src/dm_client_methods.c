@@ -86,6 +86,7 @@ amxd_status_t _Client_publish(amxd_object_t* object,
                               amxc_var_t* args,
                               UNUSED amxc_var_t* ret) {
     amxd_status_t retval = amxd_status_unknown_error;
+    int rv = -1;
     mqtt_client_t* client = NULL;
     const char* topic = NULL;
     const char* payload = NULL;
@@ -100,14 +101,18 @@ amxd_status_t _Client_publish(amxd_object_t* object,
     payload = GET_CHAR(args, "payload");
 
     SAH_TRACE_INFO("publishing to [%s]", topic);
-    mqtt_publish(client->con,
-                 &msg_id,
-                 topic,
-                 strlen(payload),
-                 payload,
-                 1,
-                 false,
-                 NULL);
+    rv = mqtt_publish(client->con,
+                      &msg_id,
+                      topic,
+                      strlen(payload),
+                      payload,
+                      1,
+                      false,
+                      NULL);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to publish message, rv = %d", rv);
+        goto exit;
+    }
 
     retval = amxd_status_ok;
 exit:

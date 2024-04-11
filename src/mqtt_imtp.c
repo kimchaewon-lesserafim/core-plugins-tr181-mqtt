@@ -147,7 +147,7 @@ static int mqtt_imtp_unpack_and_publish(mqtt_client_t* client, const imtp_frame_
                               (uint8_t*) tlv_protobuf->value + tlv_protobuf->offset,
                               1, false, &usp_props);
         if(retval < 0) {
-            SAH_TRACEZ_ERROR(ME, "Failed to publish message");
+            SAH_TRACEZ_ERROR(ME, "Failed to publish message, retval = %d", retval);
         }
     }
     if(json_string != NULL) {
@@ -156,7 +156,7 @@ static int mqtt_imtp_unpack_and_publish(mqtt_client_t* client, const imtp_frame_
         retval = mqtt_publish(client->con, &msg_id, topic, strlen(json_string),
                               json_string, 1, false, &usp_props);
         if(retval < 0) {
-            SAH_TRACEZ_ERROR(ME, "Failed to publish message");
+            SAH_TRACEZ_ERROR(ME, "Failed to publish message, retval = %d", retval);
         }
     }
 
