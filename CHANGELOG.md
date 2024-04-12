@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.4.5 - 2024-04-12(13:13:36 +0000)
+
+### Other
+
+- [MQTT Client] Update Stats when doing a publish() DM API call.
+
 ## Release v3.4.4 - 2024-04-11(07:55:48 +0000)
 
 ### Fixes

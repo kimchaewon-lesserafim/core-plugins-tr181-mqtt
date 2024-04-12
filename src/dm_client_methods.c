@@ -111,6 +111,7 @@ amxd_status_t _Client_publish(amxd_object_t* object,
                       NULL);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to publish message, rv = %d", rv);
+        client->stats.pub_errors++;
         goto exit;
     }
 

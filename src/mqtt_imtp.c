@@ -148,6 +148,7 @@ static int mqtt_imtp_unpack_and_publish(mqtt_client_t* client, const imtp_frame_
                               1, false, &usp_props);
         if(retval < 0) {
             SAH_TRACEZ_ERROR(ME, "Failed to publish message, retval = %d", retval);
+            client->stats.pub_errors++;
         }
     }
     if(json_string != NULL) {
@@ -157,6 +158,7 @@ static int mqtt_imtp_unpack_and_publish(mqtt_client_t* client, const imtp_frame_
                               json_string, 1, false, &usp_props);
         if(retval < 0) {
             SAH_TRACEZ_ERROR(ME, "Failed to publish message, retval = %d", retval);
+            client->stats.pub_errors++;
         }
     }
 

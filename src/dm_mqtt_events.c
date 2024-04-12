@@ -421,7 +421,12 @@ exit:
 static void mqtt_client_published(UNUSED mqtt_con_t* con,
                                   UNUSED mqtt_item_t* item) {
     SAH_TRACEZ_INFO(ME, "Message published");
-//exit:
+    mqtt_client_t* client = NULL;
+    amxd_object_t* object = (amxd_object_t*) con->client_inst;
+    when_null(object, exit);
+    client = (mqtt_client_t*) object->priv;
+    client->stats.publish_sent++;
+exit:
     return;
 }
 
