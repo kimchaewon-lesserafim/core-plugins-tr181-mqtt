@@ -70,5 +70,8 @@ imtp_connection_t* __wrap_imtp_connection_get_con(int fd);
 int __wrap_imtp_connection_read_frame(imtp_connection_t* icon,
                                       imtp_frame_t** frame);
 
+int __wrap_imtp_connection_write_frame(imtp_connection_t* icon,
+                                       imtp_frame_t** frame);
+
 #endif
 

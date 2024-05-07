@@ -32,7 +32,22 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)-storage-odl.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)-storage-odl.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/extensions/01_device-mqtt_mapping.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(DEST)/etc/amx/$(COMPONENT)/defaults/odl/00_$(COMPONENT).odl
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(DEST)/etc/amx/$(COMPONENT)/defaults-gw.d/00_$(COMPONENT).odl
+endif
+ifeq ($(CONFIG_ACCESSPOINT),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(DEST)/etc/amx/$(COMPONENT)/defaults-ap.d/00_$(COMPONENT).odl
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(DEST)/etc/amx/$(COMPONENT)/defaults
+	ln -sfr $(DEST)/etc/amx/$(COMPONENT)/defaults-gw.d $(DEST)/etc/amx/$(COMPONENT)/defaults/odl
+endif
+ifeq ($(CONFIG_ACCESSPOINT),y)
+ifneq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(DEST)/etc/amx/$(COMPONENT)/defaults
+	ln -sfr $(DEST)/etc/amx/$(COMPONENT)/defaults-ap.d $(DEST)/etc/amx/$(COMPONENT)/defaults/odl
+endif
+endif
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_extra.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_extra.odl
 	$(INSTALL) -D -p -m 0660 acl/operator/$(COMPONENT).json $(DEST)$(ACLDIR)/operator/$(COMPONENT).json
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
@@ -47,7 +62,24 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)-storage-odl.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)-storage-odl.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/extensions/01_device-mqtt_mapping.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(PKGDIR)/etc/amx/$(COMPONENT)/defaults/odl/00_$(COMPONENT).odl
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(PKGDIR)/etc/amx/$(COMPONENT)/defaults-gw.d/00_$(COMPONENT).odl
+endif
+ifeq ($(CONFIG_ACCESSPOINT),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(PKGDIR)/etc/amx/$(COMPONENT)/defaults-ap.d/00_$(COMPONENT).odl
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(PKGDIR)/etc/amx/$(COMPONENT)/defaults
+	rm -f $(PKGDIR)/etc/amx/$(COMPONENT)/defaults/odl
+	ln -sfr $(PKGDIR)/etc/amx/$(COMPONENT)/defaults-gw.d $(PKGDIR)/etc/amx/$(COMPONENT)/defaults/odl
+endif
+ifeq ($(CONFIG_ACCESSPOINT),y)
+ifneq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(PKGDIR)/etc/amx/$(COMPONENT)/defaults
+	rm -f $(PKGDIR)/etc/amx/$(COMPONENT)/defaults/odl
+	ln -sfr $(PKGDIR)/etc/amx/$(COMPONENT)/defaults-ap.d $(PKGDIR)/etc/amx/$(COMPONENT)/defaults/odl
+endif
+endif
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_extra.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_extra.odl
 	$(INSTALL) -D -p -m 0660 acl/operator/$(COMPONENT).json $(PKGDIR)$(ACLDIR)/operator/$(COMPONENT).json
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)

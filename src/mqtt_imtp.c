@@ -63,6 +63,31 @@
 #include "mqtt_interface.h"
 #include "mqtt_imtp.h"
 
+static int mqtt_imtp_send_handshake(imtp_connection_t* con) {
+    int retval = -1;
+    amxc_var_t* name = amxo_parser_get_config(mqtt_get_parser(), "name");
+    imtp_frame_t* frame = NULL;
+    imtp_tlv_t* tlv_handshake = NULL;
+    amxc_string_t eid;
+    size_t len = 0;
+
+    amxc_string_init(&eid, 0);
+    amxc_string_setf(&eid, "proto::%s", name == NULL ? "tr181-mqtt" : GET_CHAR(name, NULL));
+    len = amxc_string_text_length(&eid);
+
+    SAH_TRACEZ_INFO(ME, "Sending handshake with value '%s'", amxc_string_get(&eid, 0));
+    imtp_frame_new(&frame);
+    imtp_tlv_new(&tlv_handshake, imtp_tlv_type_handshake, len,
+                 amxc_string_take_buffer(&eid), 0, IMTP_TLV_TAKE);
+    imtp_frame_tlv_add(frame, tlv_handshake);
+
+    retval = imtp_connection_write_frame(con, frame);
+
+    amxc_string_clean(&eid);
+    imtp_frame_delete(&frame);
+    return retval;
+}
+
 static void mqtt_imtp_unpack_usp_props(const imtp_frame_t* frame, amxc_var_t* usp_props) {
     const imtp_tlv_t* tlv_json = NULL;
     char* json_buffer = NULL;
@@ -269,6 +294,9 @@ void mqtt_imtp_connection_accept(int fd, void* priv) {
 
     imtp->accepted_con = imtp_connection_get_con(fd_accept);
     when_null(imtp->accepted_con, exit);
+
+    // Send handshake on accepted socket
+    mqtt_imtp_send_handshake(imtp->accepted_con);
 
     // Stop listening for other connections
     amxo_connection_remove(mqtt_get_parser(), fd);

@@ -137,3 +137,8 @@ int __wrap_imtp_connection_read_frame(UNUSED imtp_connection_t* icon,
 
     return rv;
 }
+
+int __wrap_imtp_connection_write_frame(UNUSED imtp_connection_t* icon,
+                                       UNUSED imtp_frame_t** frame) {
+    return 0;
+}

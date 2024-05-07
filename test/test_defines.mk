@@ -62,7 +62,8 @@ MOCK_WRAP = mosquitto_lib_init \
 			imtp_connection_get_fd \
 			imtp_connection_get_con \
 			imtp_connection_delete \
-			imtp_connection_read_frame
+			imtp_connection_read_frame \
+			imtp_connection_write_frame
 
 
 WRAP_FUNC=-Wl,--wrap=

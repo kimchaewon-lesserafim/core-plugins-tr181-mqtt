@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.5.0 - 2024-05-07(16:03:27 +0000)
+
+### New
+
+- Send handshake on IMTP connection
+
 ## Release v3.4.5 - 2024-04-12(13:13:36 +0000)
 
 ### Other
