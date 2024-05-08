@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.5.1 - 2024-05-08(11:13:26 +0000)
+
+### Other
+
+- Revert usage of separate defaults dir for HGW and APs
+
 ## Release v3.5.0 - 2024-05-07(16:03:27 +0000)
 
 ### New
