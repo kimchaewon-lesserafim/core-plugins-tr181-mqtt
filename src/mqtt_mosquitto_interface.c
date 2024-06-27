@@ -494,10 +494,14 @@ static void mqtt_setup_loop_misc(mqtt_con_t* con) {
 
 void mqtt_finish_connect(UNUSED int fd, void* priv) {
     mqtt_con_t* con = (mqtt_con_t*) priv;
-    struct mosquitto* mosq = con->lib_data;
+    struct mosquitto* mosq = NULL;
     int rv = -1;
     int sock_err = -1;
     socklen_t sock_err_len = sizeof(sock_err);
+
+    when_null(con, exit);
+    mosq = con->lib_data;
+
     rv = getsockopt(con->mqtt_fd, SOL_SOCKET, SO_ERROR, (void*) (&sock_err), &sock_err_len);
     if(rv < 0) {
         SAH_TRACEZ_ERROR(ME, "sock opt error: %s", strerror(rv));
@@ -524,6 +528,7 @@ void mqtt_finish_connect(UNUSED int fd, void* priv) {
     }
 err:
     mqtt_disconnect(con, 0);
+exit:
     return;
 }
 
