@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.5.3 - 2024-07-01(10:04:57 +0000)
+
+### Other
+
+- [TR181-MQTT] Add tr181-mqtt to ProcessMonitor
+
 ## Release v3.5.2 - 2024-06-27(14:06:10 +0000)
 
 ### Other
