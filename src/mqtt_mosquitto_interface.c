@@ -614,6 +614,8 @@ void mqtt_delete(mqtt_con_t** con) {
         (*con)->lib_data = NULL;
         mqtt_ctrl_unlock();
 
+        amxo_connection_remove(mqtt_get_parser(), (*con)->mqtt_fd);
+
         free(*con);
         *con = NULL;
     }

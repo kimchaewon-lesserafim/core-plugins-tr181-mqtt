@@ -1,3 +1,9 @@
+tr181-mqtt (3.5.4) unstable; urgency=medium
+
+  * [SAHPairing]: crash of tr181-mqtt blocks sahpairing
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 02 Jul 2024 09:46:46 +0000
+
 tr181-mqtt (3.5.3) unstable; urgency=medium
 
   * [TR181-MQTT] Add tr181-mqtt to ProcessMonitor
