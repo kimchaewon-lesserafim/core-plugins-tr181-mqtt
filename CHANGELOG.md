@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.5.5 - 2024-07-16(11:42:29 +0000)
+
+### Other
+
+- TR-181 Device.MQTT data model issues 19.03.2024
+
 ## Release v3.5.4 - 2024-07-02(09:46:46 +0000)
 
 ### Other

@@ -1,3 +1,9 @@
+tr181-mqtt (3.5.5) unstable; urgency=medium
+
+  * TR-181 Device.MQTT data model issues 19.03.2024
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 16 Jul 2024 11:42:30 +0000
+
 tr181-mqtt (3.5.4) unstable; urgency=medium
 
   * [SAHPairing]: crash of tr181-mqtt blocks sahpairing
