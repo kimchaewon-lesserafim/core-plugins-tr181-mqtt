@@ -1,3 +1,9 @@
+tr181-mqtt (3.5.6) unstable; urgency=medium
+
+  * - [amx] Failing to restart processes with init scripts
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 29 Jul 2024 08:22:03 +0000
+
 tr181-mqtt (3.5.5) unstable; urgency=medium
 
   * TR-181 Device.MQTT data model issues 19.03.2024
