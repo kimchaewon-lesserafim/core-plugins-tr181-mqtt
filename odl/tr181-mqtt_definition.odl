@@ -142,11 +142,11 @@
                 Args:
                   - uri: Uniform Resource Identifier (RFC 3986) which contains the path to create the listen socket
                     example: usp:/var/run/impt/client.sock
-                  - receiver_types: csv string of types of published messages that should be forwarded on the accepted connection.
-                    Possible types are:
-                        - USP
+                  - topics (optional): CSV list of topics. Only forward messages to the connected
+                    service if they were published on one of the provided topics. If no topic
+                    argument is provided, all messages will be forwarded to the service.
              */
-            %protected uint32 CreateListenSocket(%in %mandatory %strict string uri, %in string receiver_types);
+            %protected uint32 CreateListenSocket(%in %mandatory %strict string uri, %in string topics);
 
             %persistent object Subscription[] {
                 counted with SubscriptionNumberOfEntries;

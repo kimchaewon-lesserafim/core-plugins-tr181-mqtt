@@ -239,31 +239,34 @@ static void mqtt_imtp_build_frame_pbuf(imtp_frame_t** frame,
     }
 }
 
-static bool mqtt_imtp_needs_message(csv_string_t reciever_types, const char* mqtt_type) {
-    bool needs_message = false;
-    amxc_string_t types;
-    amxc_llist_t list_of_types;
+static bool mqtt_imtp_needs_message(const char* interested_topics, const char* published_topic) {
+    bool needs_message = true;
+    amxc_string_t topics;
+    amxc_llist_t list_of_topics;
 
-    amxc_string_init(&types, 0);
-    amxc_llist_init(&list_of_types);
+    amxc_string_init(&topics, 0);
+    amxc_llist_init(&list_of_topics);
 
-    when_null(reciever_types, exit);
-    when_null(mqtt_type, exit);
+    // When service did not provide a topic it is interested in, always return true
+    when_str_empty(interested_topics, exit);
+    when_str_empty(published_topic, exit);
 
-    amxc_string_setf(&types, "%s", reciever_types);
-    amxc_string_split_to_llist(&types, &list_of_types, ',');
+    amxc_string_setf(&topics, "%s", interested_topics);
+    amxc_string_split_to_llist(&topics, &list_of_topics, ',');
 
-    amxc_llist_iterate(it, &list_of_types) {
-        amxc_string_t* msg_type = amxc_llist_it_get_data(it, amxc_string_t, it);
-        if(strcmp(amxc_string_get(msg_type, 0), mqtt_type) == 0) {
-            needs_message = true;
-            break;
+    amxc_llist_iterate(it, &list_of_topics) {
+        amxc_string_t* topic = amxc_llist_it_get_data(it, amxc_string_t, it);
+        SAH_TRACEZ_INFO(ME, "Message was published on %s and service is interested in %s", published_topic, amxc_string_get(topic, 0));
+        if(strcmp(amxc_string_get(topic, 0), published_topic) == 0) {
+            goto exit;
         }
     }
 
+    needs_message = false;
+
 exit:
-    amxc_string_clean(&types);
-    amxc_llist_clean(&list_of_types, amxc_string_list_it_free);
+    amxc_llist_clean(&list_of_topics, amxc_string_list_it_free);
+    amxc_string_clean(&topics);
     return needs_message;
 }
 
@@ -278,7 +281,7 @@ static void mqtt_imtp_connection_clean_up(amxc_llist_it_t* it) {
         amxo_connection_remove(mqtt_get_parser(), imtp_connection_get_fd(imtp_con->listen_con));
         imtp_connection_delete(&imtp_con->accepted_con);
     }
-    free(imtp_con->receiver_types);
+    free(imtp_con->topics);
     free(imtp_con);
 }
 
@@ -351,10 +354,8 @@ int mqtt_imtp_forward_message(amxd_object_t* obj, mqtt_imtp_t* imtp, mqtt_item_t
     char* pattern = mqtt_imtp_get_matching_pattern(obj, topic);
 
     when_null(imtp->accepted_con, exit);
-    // TODO determine type based on MQTT Content Type property
-    // Always assume USP for now, because we have no guarantees that this property is correctly
-    // filled in by all 3rd party MQTT implementations
-    when_false(mqtt_imtp_needs_message(imtp->receiver_types, "USP"), exit);
+    // Check if service is interested in message published on this topic
+    when_false(mqtt_imtp_needs_message(imtp->topics, topic), exit);
 
     if((resp_topic == NULL) && (topic != NULL)) {
         // Dirty fix -> needs to be updated with NET-4309

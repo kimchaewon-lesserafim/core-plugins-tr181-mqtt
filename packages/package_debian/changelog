@@ -1,3 +1,9 @@
+tr181-mqtt (3.6.0) unstable; urgency=medium
+
+  * [SAHPairing] It must be possible to select the topics you want to receive messages from
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 13 Sep 2024 09:14:46 +0000
+
 tr181-mqtt (3.5.6) unstable; urgency=medium
 
   * - [amx] Failing to restart processes with init scripts

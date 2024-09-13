@@ -128,7 +128,7 @@ amxd_status_t _Client_CreateListenSocket(amxd_object_t* object,
     const char* uri = GET_CHAR(args, "uri");
     mqtt_client_t* client = NULL;
     mqtt_imtp_t* imtp = NULL;
-    amxc_var_t* receiver_types = NULL;
+    amxc_var_t* topics = NULL;
     int retval = -1;
 
     SAH_TRACEZ_INFO(ME, "CreateListenSocket is called for uri: %s", uri);
@@ -147,9 +147,10 @@ amxd_status_t _Client_CreateListenSocket(amxd_object_t* object,
     imtp->client = client;
     amxc_llist_append(&client->imtp_cons, &imtp->it);
 
-    receiver_types = GET_ARG(args, "receiver_types");
-    if(receiver_types != NULL) {
-        imtp->receiver_types = amxc_var_dyncast(cstring_t, receiver_types);
+    topics = GET_ARG(args, "topics");
+    if(topics != NULL) {
+        imtp->topics = amxc_var_dyncast(cstring_t, topics);
+        SAH_TRACEZ_INFO(ME, "Service connected to uri=%s is only interested in topics=%s", uri, imtp->topics);
     }
 
     retval = imtp_connection_listen(&imtp->listen_con, uri, NULL);

@@ -168,8 +168,8 @@ typedef struct _mqtt_imtp {
     amxc_llist_it_t it;                 // linked list iterator to track several of these in mqtt_client_t
     imtp_connection_t* listen_con;      // connection for the listen socket
     imtp_connection_t* accepted_con;    // accepted connection
-    csv_string_t receiver_types;        // csv string indicating which types of MQTT messages the connected service wishes to receive
     mqtt_client_t* client;              // pointer to client 'parent' struct
+    char* topics;                       // topic that service is interested in
 } mqtt_imtp_t;
 
 typedef struct _mqtt_item {

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.0 - 2024-09-13(09:14:45 +0000)
+
+### Other
+
+- [SAHPairing] It must be possible to select the topics you want to receive messages from
+
 ## Release v3.5.6 - 2024-07-29(08:22:03 +0000)
 
 ### Other
