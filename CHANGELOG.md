@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.1 - 2024-09-30(05:51:36 +0000)
+
+### Other
+
+- CI: Disable squashing of open source commits
+- [AMX] Disable commit squashing
+
 ## Release v3.6.0 - 2024-09-13(09:14:45 +0000)
 
 ### Other

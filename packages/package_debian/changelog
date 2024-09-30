@@ -1,3 +1,10 @@
+tr181-mqtt (3.6.1) unstable; urgency=medium
+
+  * CI: Disable squashing of open source commits
+  * [AMX] Disable commit squashing
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 30 Sep 2024 05:51:36 +0000
+
 tr181-mqtt (3.6.0) unstable; urgency=medium
 
   * [SAHPairing] It must be possible to select the topics you want to receive messages from
