@@ -564,6 +564,7 @@ int mqtt_new(mqtt_con_t** con,
     (*con)->client_inst = priv;
     (*con)->lib_data = mosquitto_new(client_id, clean_session, *con);
     if((*con)->lib_data == NULL) {
+        SAH_TRACEZ_ERROR(ME, "mosquitto_new() failed: Error: %s", strerror(errno));
         retval = errno;
         goto exit;
     }
@@ -765,9 +766,12 @@ exit:
 }
 
 int mqtt_disconnect(mqtt_con_t* con, int reason) {
-    amxp_timer_delete(&con->misc_timer);
-    con->misc_timer = NULL;
-    return mosquitto_disconnect_v5((struct mosquitto*) con->lib_data, reason, NULL);
+    int ret = -1;
+    when_null(con, exit);
+
+    ret = mosquitto_disconnect_v5((struct mosquitto*) con->lib_data, reason, NULL);
+exit:
+    return ret;
 }
 
 int mqtt_subscribe(mqtt_con_t* con,
