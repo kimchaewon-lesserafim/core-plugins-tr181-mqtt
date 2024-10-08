@@ -1,3 +1,9 @@
+tr181-mqtt (3.6.3) unstable; urgency=medium
+
+  * TR181-MQTT - Crash after several failed connections attempts
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 08 Oct 2024 09:02:00 +0000
+
 tr181-mqtt (3.6.2) unstable; urgency=medium
 
   * [Crash] tr181-mqtt crash
