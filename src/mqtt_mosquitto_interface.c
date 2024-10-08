@@ -467,29 +467,47 @@ static void mqtt_sub_it_delete(amxc_llist_it_t* it) {
 
 static void mqtt_handle_message(UNUSED int fd, void* priv) {
     mqtt_con_t* con = (mqtt_con_t*) priv;
-    struct mosquitto* mosq = (struct mosquitto*) con->lib_data;
+    struct mosquitto* mosq = NULL;
+
+    when_null(con, exit);
+    when_null(con->lib_data, exit);
+
+    mosq = (struct mosquitto*) con->lib_data;
     mosquitto_loop_read(mosq, 1);
+exit:
+    return;
 }
 
 static void mqtt_handle_loop_misc(UNUSED amxp_timer_t* timer, void* priv) {
     struct mosquitto* mosq = (struct mosquitto*) priv;
+
+    when_null(mosq, exit);
 
     // mosquitto send connect (needed because TLS handshaking is not yet finished on first write attempt)
     mosquitto_loop_write(mosq, 20);
 
     // mosquitto client ping
     mosquitto_loop_misc(mosq);
+exit:
+    return;
 }
 
 static void mqtt_setup_loop_misc(mqtt_con_t* con) {
-    struct mosquitto* mosq = (struct mosquitto*) con->lib_data;
+    struct mosquitto* mosq = NULL;
     amxp_timer_t* timer = NULL;
+
+    when_null(con, exit);
+    when_null(con->lib_data, exit);
+
+    mosq = (struct mosquitto*) con->lib_data;
 
     amxp_timer_delete(&con->misc_timer);
     amxp_timer_new(&timer, mqtt_handle_loop_misc, mosq);
     amxp_timer_set_interval(timer, 2000);
     amxp_timer_start(timer, 2000);
     con->misc_timer = timer;
+exit:
+    return;
 }
 
 void mqtt_finish_connect(UNUSED int fd, void* priv) {
@@ -498,14 +516,16 @@ void mqtt_finish_connect(UNUSED int fd, void* priv) {
     int rv = -1;
     int sock_err = -1;
     socklen_t sock_err_len = sizeof(sock_err);
-
     when_null(con, exit);
+    when_null(con->lib_data, exit);
     mosq = con->lib_data;
 
     rv = getsockopt(con->mqtt_fd, SOL_SOCKET, SO_ERROR, (void*) (&sock_err), &sock_err_len);
     if(rv < 0) {
         SAH_TRACEZ_ERROR(ME, "sock opt error: %s", strerror(rv));
-        goto err;
+        con->lib_data = NULL;
+        mqtt_delete(&con);
+        goto exit;
     } else {
         if(sock_err != 0) {
             SAH_TRACEZ_ERROR(ME, "sock opt error: %s", strerror(sock_err));
@@ -602,9 +622,11 @@ void mqtt_delete(mqtt_con_t** con) {
     struct mosquitto* mosq = NULL;
 
     if((con != NULL) && (*con != NULL)) {
-        mosq = (struct mosquitto*) (*con)->lib_data;
-        mosquitto_user_data_set(mosq, NULL);
-        mosquitto_destroy(mosq);
+        if((*con)->lib_data != NULL) {
+            mosq = (struct mosquitto*) (*con)->lib_data;
+            mosquitto_user_data_set(mosq, NULL);
+            mosquitto_destroy(mosq);
+        }
         amxp_timer_delete(&(*con)->misc_timer);
         (*con)->misc_timer = NULL;
 
@@ -632,6 +654,7 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
 
     when_null(params, exit);
     when_null(con, exit);
+    when_null(con->lib_data, exit);
 
     cafile = GET_CHAR(params, "CACertificate");
     certfile = GET_CHAR(params, "ClientCertificate");
@@ -730,7 +753,6 @@ int mqtt_connect(mqtt_con_t* con,
             free(val);
         }
     }
-
     SAH_TRACEZ_INFO(ME, "Connect to broker on %s:%d", host, port);
     rv = mosquitto_connect_bind_async_v5(mosq, host, port, keepalive, NULL, proplist);
 
@@ -768,7 +790,10 @@ exit:
 int mqtt_disconnect(mqtt_con_t* con, int reason) {
     int ret = -1;
     when_null(con, exit);
-
+    if(con->lib_data == NULL) {
+        mqtt_delete(&con);
+        goto exit;
+    }
     ret = mosquitto_disconnect_v5((struct mosquitto*) con->lib_data, reason, NULL);
 exit:
     return ret;
@@ -779,27 +804,31 @@ int mqtt_subscribe(mqtt_con_t* con,
                    const char* pattern,
                    int qos,
                    int options) {
-    if(!con) {
-        return -1;
-    }
-    return mosquitto_subscribe_v5((struct mosquitto*) con->lib_data,
-                                  message_id,
-                                  pattern,
-                                  qos,
-                                  options,
-                                  NULL);
+    int ret = -1;
+    when_null(con, exit);
+    when_null(con->lib_data, exit);
+    ret = mosquitto_subscribe_v5((struct mosquitto*) con->lib_data,
+                                 message_id,
+                                 pattern,
+                                 qos,
+                                 options,
+                                 NULL);
+exit:
+    return ret;
 }
 
 int mqtt_unsubscribe(mqtt_con_t* con,
                      int* message_id,
                      const char* pattern) {
-    if(!con) {
-        return -1;
-    }
-    return mosquitto_unsubscribe_v5((struct mosquitto*) con->lib_data,
-                                    message_id,
-                                    pattern,
-                                    NULL);
+    int ret = -1;
+    when_null(con, exit);
+    when_null(con->lib_data, exit);
+    ret = mosquitto_unsubscribe_v5((struct mosquitto*) con->lib_data,
+                                   message_id,
+                                   pattern,
+                                   NULL);
+exit:
+    return ret;
 }
 
 int mqtt_publish(mqtt_con_t* con,
@@ -817,6 +846,7 @@ int mqtt_publish(mqtt_con_t* con,
     const char* response_topic = NULL;
 
     when_null(con, exit);
+    when_null(con->lib_data, exit);
 
     user_props = GET_ARG(mqtt_props, "user-props");
     amxc_var_for_each(prop, user_props) {
