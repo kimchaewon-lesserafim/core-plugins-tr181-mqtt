@@ -733,7 +733,12 @@ int mqtt_connect(mqtt_con_t* con,
                  amxc_var_t* user_props) {
     int rv = 0;
     const amxc_htable_t* hprops = amxc_var_constcast(amxc_htable_t, user_props);
-    struct mosquitto* mosq = (struct mosquitto*) con->lib_data;
+    struct mosquitto* mosq = NULL;
+
+    when_null(con, exit);
+    when_null(con->lib_data, exit);
+
+    mosq = (struct mosquitto*) con->lib_data;
     mosquitto_property* proplist = NULL;
 
     if(((username != NULL) && (*username == 0))) {

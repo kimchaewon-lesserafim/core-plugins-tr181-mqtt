@@ -86,6 +86,8 @@ static void mqtt_dns_resolved_cb(void* arg, int status, UNUSED int timeouts, str
 
     when_true_trace(status != ARES_SUCCESS, exit, ERROR, "Failed to resolve IP for client: %s",
                     amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
+    when_null(host, exit);
     when_true(host->h_length < 1, exit);
 
     // success, so stop retransmissions
