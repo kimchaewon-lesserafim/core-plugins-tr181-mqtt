@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.4 - 2024-12-05(10:13:20 +0000)
+
+### Other
+
+- - [MQTT] MQTT Client Instance gets removed automatically when trying to set BrokerAddress
+
 ## Release v3.6.3 - 2024-10-08(09:01:59 +0000)
 
 ### Other
