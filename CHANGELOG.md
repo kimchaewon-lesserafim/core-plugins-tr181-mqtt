@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.5 - 2024-12-20(07:57:56 +0000)
+
+### Other
+
+- Device.MQTT.Client.{i}.Password is readable
+
 ## Release v3.6.4 - 2024-12-05(10:13:20 +0000)
 
 ### Other
