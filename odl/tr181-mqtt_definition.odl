@@ -78,6 +78,7 @@
             %persistent string Password {
                 userflags %upc;
                 on action validate call check_maximum_length 256;
+                on action read call hide_value;
             }
             %persistent uint32 MessageRetryTime {
                 userflags %upc;
