@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.6.6 - 2025-01-20(10:42:22 +0000)
+
+### Other
+
+- [LB6] - MQTT connection not working after reboot
+- adapt synt to prpl-foundation
+
 ## Release v3.6.5 - 2024-12-20(07:57:56 +0000)
 
 ### Other

@@ -1,3 +1,10 @@
+tr181-mqtt (3.6.6) unstable; urgency=medium
+
+  * [LB6] - MQTT connection not working after reboot
+  * adapt synt to prpl-foundation
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 20 Jan 2025 10:42:22 +0000
+
 tr181-mqtt (3.6.5) unstable; urgency=medium
 
   * Device.MQTT.Client.{i}.Password is readable
