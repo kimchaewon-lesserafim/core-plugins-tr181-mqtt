@@ -62,6 +62,7 @@
 #include "dm_mqtt_props.h"
 #include "dm_mqtt_utilities.h"
 #include "dm_mqtt.h"
+#include "mqtt_client_connect.h"
 
 static void mqtt_dns_resolved_cb(void* arg, int status, UNUSED int timeouts, struct hostent* host) {
     int retval = -1;
@@ -122,6 +123,8 @@ static void mqtt_dns_resolved_cb(void* arg, int status, UNUSED int timeouts, str
             mqtt_client_force_reconnect_failed(client);
         }
         mqtt_delete(&(client)->con);
+    } else {
+        mqtt_client_reconnect_update_cb(object);
     }
 
 exit:

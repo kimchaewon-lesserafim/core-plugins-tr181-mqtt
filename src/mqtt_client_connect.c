@@ -218,8 +218,7 @@ void mqtt_client_connect(amxd_object_t* object) {
 
     enable = amxd_object_get_value(bool, object, "Enable", NULL);
     status = amxd_object_get_value(cstring_t, object, "Status", NULL);
-    if(!enable || ((strcmp(status, "Connecting") == 0) ||
-                   (strcmp(status, "Connected") == 0))) {
+    if((!enable) || (strcmp(status, "Connected") == 0)) {
         goto exit;
     }
     if((!client->interface.name) || (client->interface.isup)) {

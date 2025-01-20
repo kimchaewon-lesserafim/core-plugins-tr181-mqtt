@@ -513,42 +513,36 @@ exit:
 void mqtt_finish_connect(UNUSED int fd, void* priv) {
     mqtt_con_t* con = (mqtt_con_t*) priv;
     struct mosquitto* mosq = NULL;
-    int rv = -1;
-    int sock_err = -1;
+    amxd_object_t* object = NULL;
+    int rv = 0;
+    int ret = 0;
+    int sock_err = 0;
     socklen_t sock_err_len = sizeof(sock_err);
     when_null(con, exit);
     when_null(con->lib_data, exit);
     mosq = con->lib_data;
 
-    rv = getsockopt(con->mqtt_fd, SOL_SOCKET, SO_ERROR, (void*) (&sock_err), &sock_err_len);
-    if(rv < 0) {
-        SAH_TRACEZ_ERROR(ME, "sock opt error: %s", strerror(rv));
-        con->lib_data = NULL;
-        mqtt_delete(&con);
-        goto exit;
-    } else {
-        if(sock_err != 0) {
-            SAH_TRACEZ_ERROR(ME, "sock opt error: %s", strerror(sock_err));
-            goto err;
-        } else {
-            SAH_TRACEZ_INFO(ME, "Send CONNECT message");
-            rv = mosquitto_send_connect(mosq);
-            if(rv != 0) {
-                SAH_TRACEZ_ERROR(ME, "Error sending CONNECT message %s", mosquitto_strerror(rv));
-                goto err;
-            } else {
-                amxd_object_t* object = (amxd_object_t*) con->client_inst;
-                mqtt_setup_loop_misc(con);
+    object = (amxd_object_t*) con->client_inst;
 
-                // CONNECT is sent, but there is no guarantee the broker will respond, so start retry mechanism
-                mqtt_client_reconnect_update_cb(object);
-                return;
-            }
-        }
-    }
-err:
-    mqtt_disconnect(con, 0);
+    rv = getsockopt(con->mqtt_fd, SOL_SOCKET, SO_ERROR, (void*) (&sock_err), &sock_err_len);
+    when_failed_trace(rv, exit, ERROR, "getsockopt failed: %s", strerror(rv));
+    when_failed_trace(sock_err, exit, ERROR, "getsockopt failed: %s", strerror(sock_err));
+
+    ret = mosquitto_send_connect(mosq);
+    when_failed_trace(ret, exit, ERROR, "mosquitto_send_connect failed: %d", ret);
+
+    mqtt_setup_loop_misc(con);
+
 exit:
+    if((rv != 0) || (sock_err != 0)) {
+        if(rv < 0) {
+            con->lib_data = NULL;
+            mqtt_delete(&con);
+        } else {
+            mqtt_disconnect(con, 0);
+        }
+        mqtt_client_update_status(object, "Error");
+    }
     return;
 }
 
