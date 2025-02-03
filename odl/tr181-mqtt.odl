@@ -16,7 +16,10 @@
         type = "auto",
         level = "${default_log_level}"
     };
-    trace-zones = {"mqtt_client" = "${default_trace_zone_level}", "imtp" = "${default_trace_zone_level}"};
+    trace-zones = {
+        "mqtt_client" = "${default_trace_zone_level}",
+        "imtp" = "${default_trace_zone_level}"
+    };
 
     pcm_svc_config = {
         "Objects" = "MQTT",

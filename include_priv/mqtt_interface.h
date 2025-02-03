@@ -117,7 +117,7 @@ typedef struct _mqtt_con_t {
     amxc_llist_it_t it;             // iterator to find container in a linked list
     amxc_llist_t items;             // linked list of mqtt_item_t
     amxc_llist_t subs;              // linked list of mqtt_sub_t
-    void* client_inst;              // ptr to an amxd_object_t i.e. the object of interest in the datamodel
+    amxd_object_t* client_inst;     // ptr to the object of interest in the datamodel
     void* lib_data;                 // ptr to data returned by mosquitto_new
     int mqtt_fd;                    // fd to add to event loop for mqtt messages
     amxp_timer_t* misc_timer;       // timer to call mosquitto_loop_misc

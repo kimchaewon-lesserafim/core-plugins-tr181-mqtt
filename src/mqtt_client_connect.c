@@ -214,8 +214,7 @@ void mqtt_client_connect(amxd_object_t* object) {
     client = (mqtt_client_t*) object->priv;
     when_null(client, exit);
 
-    SAH_TRACEZ_INFO(ME, "mqtt client connect");
-
+    SAH_TRACEZ_INFO(ME, "Connect client %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
     enable = amxd_object_get_value(bool, object, "Enable", NULL);
     status = amxd_object_get_value(cstring_t, object, "Status", NULL);
     if((!enable) || (strcmp(status, "Connected") == 0)) {

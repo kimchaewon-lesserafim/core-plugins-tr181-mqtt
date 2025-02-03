@@ -161,6 +161,9 @@ int test_mqtt_setup(UNUSED void** state) {
     will_return(__wrap_amxb_listen, -1); // setup direct pcb listen socket
     assert_int_equal(_mqtt_main(0, dm, &parser), 0);
 
+    // app:start event
+    _mqtt_start(NULL, NULL, NULL);
+
     // Create one MQTT.Client. instance
     add_enabled_client();
 

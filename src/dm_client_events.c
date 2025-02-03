@@ -69,6 +69,9 @@
 
 static void mqtt_client_update(amxd_object_t* object);
 
+static netmodel_query_t* lan_up_query = NULL;
+static bool lan_up = false;
+
 void mqtt_client_interface_query_isup_cb(UNUSED const char* sig_name,
                                          const amxc_var_t* data,
                                          void* priv) {
@@ -85,7 +88,8 @@ void mqtt_client_interface_query_isup_cb(UNUSED const char* sig_name,
 
     isup = amxc_var_dyncast(bool, data);
     if(isup) {
-        SAH_TRACEZ_INFO(ME, "Interface %s of mqtt client is up, connect", client->interface.name);
+        SAH_TRACEZ_INFO(ME, "Interface %s of mqtt client %s is up, connect", client->interface.name,
+                        amxd_object_get_name(object, AMXD_OBJECT_NAMED));
         client->interface.isup = true;
         mqtt_client_connect(object);
     } else {
@@ -150,7 +154,13 @@ static int mqtt_client_interface_init(amxd_object_t* object, const char* name) {
     mqtt_client_t* client = NULL;
 
     when_null(object, exit);
-    when_str_empty(name, exit);
+
+    // If no interface is configured, we can just try to connect the client
+    if((name == NULL) || (*name == 0)) {
+        mqtt_client_connect(object);
+        retval = 0;
+        goto exit;
+    }
     client = (mqtt_client_t*) object->priv;
     when_null(client, exit);
     memset(&client->interface, 0, sizeof(mqtt_client_interface_t));
@@ -213,6 +223,7 @@ static void mqtt_client_update(amxd_object_t* object) {
 
     amxc_var_init(&params);
     when_null(object, exit);
+    when_false(lan_up, exit);
 
     status = amxd_object_get_value(cstring_t, object, "Status", NULL);
 
@@ -239,7 +250,6 @@ static int mqtt_client_start(UNUSED amxd_object_t* clients,
                              amxd_object_t* client,
                              UNUSED void* priv) {
     mqtt_client_update(client);
-    mqtt_client_connect(client);
     return 0;
 }
 
@@ -297,14 +307,51 @@ exit:
     return 0;
 }
 
+static void mqtt_lan_is_up(UNUSED const char* sig_name,
+                           const amxc_var_t* data,
+                           UNUSED void* priv) {
+    amxd_object_t* clients = amxd_dm_findf(mqtt_get_dm(), "MQTT.Client.");
+    bool isup = false;
+
+    isup = amxc_var_dyncast(bool, data);
+    if(isup) {
+        SAH_TRACEZ_INFO(ME, "LAN Up: Start Clients");
+        lan_up = true;
+        amxd_object_for_all(clients, "[Enable == true].", mqtt_client_start, NULL);
+        amxd_object_for_all(clients, "*", mqtt_client_auto_reconnect_configure, NULL);
+        netmodel_closeQuery(lan_up_query);
+    } else {
+        SAH_TRACEZ_INFO(ME, "LAN down");
+    }
+}
+
 void _mqtt_start(UNUSED const char* const sig_name,
                  UNUSED const amxc_var_t* const data,
                  UNUSED void* const priv) {
-    amxd_object_t* clients = amxd_dm_findf(mqtt_get_dm(), "MQTT.Client.");
+    amxo_parser_t* parser = mqtt_get_parser();
+    bool wait = GET_BOOL(amxo_parser_get_config(parser, "wait-for-lan"), NULL);
+    if(wait) {
+        const char* lan_intf = GET_CHAR(amxo_parser_get_config(parser, "ip_intf_lan"), NULL);
+        when_str_empty_trace(lan_intf, exit, ERROR, "LAN intf not found");
 
-    SAH_TRACEZ_INFO(ME, "Start Clients");
-    amxd_object_for_all(clients, "[Enable == true].", mqtt_client_start, NULL);
-    amxd_object_for_all(clients, "*", mqtt_client_auto_reconnect_configure, NULL);
+        SAH_TRACEZ_INFO(ME, "Wait for LAN to be up before enabling MQTT");
+        lan_up_query = netmodel_openQuery_isUp(lan_intf,
+                                               ME,
+                                               "ipv4-up || ( ipv6-up && global)",
+                                               "down",
+                                               mqtt_lan_is_up,
+                                               NULL);
+        when_null_trace(lan_up_query, exit, ERROR, "Failed to create query for %s up", lan_intf);
+    } else {
+        amxd_object_t* clients = amxd_dm_findf(mqtt_get_dm(), "MQTT.Client.");
+        lan_up = true;
+        SAH_TRACEZ_INFO(ME, "Start Clients");
+        amxd_object_for_all(clients, "[Enable == true].", mqtt_client_start, NULL);
+        amxd_object_for_all(clients, "*", mqtt_client_auto_reconnect_configure, NULL);
+    }
+
+exit:
+    return;
 }
 
 void _mqtt_client_transport_protocol_toggle(UNUSED const char* const sig_name,
@@ -326,10 +373,12 @@ void _mqtt_client_toggled(UNUSED const char* const sig_name,
     amxd_dm_t* dm = mqtt_get_dm();
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
     bool enabled = GETP_BOOL(data, "parameters.Enable.to");
+
+    SAH_TRACEZ_INFO(ME, "Toggled Enable=%d for client %s", enabled,
+                    amxd_object_get_name(object, AMXD_OBJECT_NAMED));
     mqtt_client_reconnect_reset(object);
     if(enabled) {
         mqtt_client_update(object);
-        mqtt_client_connect(object);
     } else {
         char* status = amxd_object_get_value(cstring_t, object, "Status", NULL);
         if(strcmp(status, "Disabled")) {
@@ -342,12 +391,12 @@ void _mqtt_client_toggled(UNUSED const char* const sig_name,
 void _mqtt_client_disabled(UNUSED const char* const sig_name,
                            const amxc_var_t* const data,
                            UNUSED void* const priv) {
-    SAH_TRACEZ_INFO(ME, "Client disabled");
     amxd_dm_t* dm = mqtt_get_dm();
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
     mqtt_client_t* client = object->priv;
     amxc_var_t params;
 
+    SAH_TRACEZ_INFO(ME, "Client %s disabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
     amxc_var_init(&params);
 
     when_null(client, exit);
@@ -369,9 +418,9 @@ void _mqtt_client_added(UNUSED const char* const sig_name,
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
 
     object = amxd_object_get_instance(object, NULL, GET_UINT32(data, "index"));
+    SAH_TRACEZ_INFO(ME, "Added client %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
     mqtt_client_auto_reconnect_configure(NULL, object, NULL);
     mqtt_client_update(object);
-    mqtt_client_connect(object);
 }
 
 void _mqtt_client_auto_reconnect(UNUSED const char* const sig_name,
@@ -413,4 +462,9 @@ void _mqtt_client_auto_reconnect_toggle(UNUSED const char* const sig_name,
     amxd_dm_t* dm = mqtt_get_dm();
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
     mqtt_client_auto_reconnect_configure(NULL, object, NULL);
+}
+
+void mqtt_client_netmodel_cleanup(void) {
+    netmodel_closeQuery(lan_up_query);
+    lan_up_query = NULL;
 }

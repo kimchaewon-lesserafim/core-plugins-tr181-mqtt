@@ -289,12 +289,12 @@ static void mqtt5_on_disconnect(UNUSED struct mosquitto* ctx,
                                 UNUSED void* priv,
                                 int reason_code,
                                 const mosquitto_property* props) {
-    SAH_TRACEZ_INFO(ME, "disconnect callback [%d]", reason_code);
-
     mqtt_item_t* item = NULL;
     mqtt_con_t* con = (mqtt_con_t*) priv;
     when_null(con, exit);
 
+    SAH_TRACEZ_INFO(ME, "disconnect callback [%d] for client %s", reason_code,
+                    amxd_object_get_name(con->client_inst, AMXD_OBJECT_NAMED));
     amxo_connection_remove(mqtt_get_parser(), con->mqtt_fd);
 
     item = (mqtt_item_t*) calloc(1, sizeof(mqtt_item_t));
@@ -510,6 +510,22 @@ exit:
     return;
 }
 
+static bool mqtt_client_is_connected(amxd_object_t* const client_inst) {
+    bool connected = false;
+    char* status = NULL;
+
+    when_null(client_inst, exit);
+
+    status = amxd_object_get_value(cstring_t, client_inst, "Status", NULL);
+    when_str_empty(status, exit);
+
+    connected = strcmp(status, "Connected") == 0 ? true : false;
+
+exit:
+    free(status);
+    return connected;
+}
+
 void mqtt_finish_connect(UNUSED int fd, void* priv) {
     mqtt_con_t* con = (mqtt_con_t*) priv;
     struct mosquitto* mosq = NULL;
@@ -521,6 +537,8 @@ void mqtt_finish_connect(UNUSED int fd, void* priv) {
     when_null(con, exit);
     when_null(con->lib_data, exit);
     mosq = con->lib_data;
+    SAH_TRACEZ_INFO(ME, "Called %s for client %s", __func__,
+                    amxd_object_get_name(con->client_inst, AMXD_OBJECT_NAMED));
 
     object = (amxd_object_t*) con->client_inst;
 
@@ -530,6 +548,8 @@ void mqtt_finish_connect(UNUSED int fd, void* priv) {
 
     ret = mosquitto_send_connect(mosq);
     when_failed_trace(ret, exit, ERROR, "mosquitto_send_connect failed: %d", ret);
+    SAH_TRACEZ_INFO(ME, "Send connect done for client %s",
+                    amxd_object_get_name(con->client_inst, AMXD_OBJECT_NAMED));
 
     mqtt_setup_loop_misc(con);
 
@@ -838,14 +858,19 @@ int mqtt_publish(mqtt_con_t* con,
                  int qos,
                  bool retain,
                  amxc_var_t* mqtt_props) {
-    int rv = -1;
+    int rv = 0;
     amxc_var_t* user_props = NULL;
     mosquitto_property* proplist = NULL;
     const char* content_type = NULL;
     const char* response_topic = NULL;
+    bool connected = false;
 
-    when_null(con, exit);
-    when_null(con->lib_data, exit);
+    when_null_trace(con, exit, WARNING, "Not publishing, con=NULL");
+    when_null_trace(con->lib_data, exit, WARNING, "Not publishing, con->lib_data=NULL");
+
+    connected = mqtt_client_is_connected(con->client_inst);
+    when_false_trace(connected, exit, WARNING, "Client %s not connected, not publishing",
+                     amxd_object_get_name(con->client_inst, AMXD_OBJECT_NAMED));
 
     user_props = GET_ARG(mqtt_props, "user-props");
     amxc_var_for_each(prop, user_props) {

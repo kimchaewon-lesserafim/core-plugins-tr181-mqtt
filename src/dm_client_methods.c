@@ -131,8 +131,9 @@ amxd_status_t _Client_CreateListenSocket(amxd_object_t* object,
     amxc_var_t* topics = NULL;
     int retval = -1;
 
-    SAH_TRACEZ_INFO(ME, "CreateListenSocket is called for uri: %s", uri);
     when_null(object, exit);
+    SAH_TRACEZ_INFO(ME, "CreateListenSocket is called for uri: %s, for client %s", uri,
+                    amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
     if(object->priv == NULL) {
         client = calloc(1, sizeof(mqtt_client_t));

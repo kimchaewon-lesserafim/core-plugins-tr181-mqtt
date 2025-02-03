@@ -114,6 +114,8 @@ amxo_parser_t* PRIVATE mqtt_get_parser(void);
 
 int32_t PRIVATE mqtt_next_msg_id(void);
 
+void mqtt_client_netmodel_cleanup(void);
+
 #ifdef __cplusplus
 }
 #endif

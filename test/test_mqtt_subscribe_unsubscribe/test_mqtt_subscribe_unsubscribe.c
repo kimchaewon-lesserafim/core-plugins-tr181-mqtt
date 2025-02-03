@@ -116,6 +116,9 @@ int test_mqtt_setup(UNUSED void** state) {
     will_return(__wrap_amxb_listen, -1); // setup direct pcb listen socket
     assert_int_equal(_mqtt_main(0, dm, &parser), 0);
 
+    // app:start event
+    _mqtt_start(NULL, NULL, NULL);
+
     amxd_trans_select_pathf(&trans, "MQTT.Client.");
     amxd_trans_add_inst(&trans, 0, NULL);
     amxd_trans_set_value(cstring_t, &trans, "BrokerAddress", "broker.hivemq.com");

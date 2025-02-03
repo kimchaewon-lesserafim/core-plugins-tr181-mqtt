@@ -114,6 +114,7 @@ static void mqtt_init(amxd_dm_t* dm, amxo_parser_t* parser) {
 }
 
 static void mqtt_exit(UNUSED amxd_dm_t* dm, UNUSED amxo_parser_t* parser) {
+    mqtt_client_netmodel_cleanup();
     mqtt_dns_lib_clean();
     mqtt_cleanup_lib();
     netmodel_cleanup();
