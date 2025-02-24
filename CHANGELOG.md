@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.7.0 - 2025-02-24(07:27:14 +0000)
+
+### Other
+
+- MQTT Client Issue with pkcs11 keys
+
 ## Release v3.6.6 - 2025-01-20(10:42:22 +0000)
 
 ### Other
