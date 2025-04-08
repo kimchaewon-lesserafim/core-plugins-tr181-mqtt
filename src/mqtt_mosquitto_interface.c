@@ -530,6 +530,7 @@ void mqtt_finish_connect(UNUSED int fd, void* priv) {
     mqtt_con_t* con = (mqtt_con_t*) priv;
     struct mosquitto* mosq = NULL;
     amxd_object_t* object = NULL;
+    mqtt_client_t* client = NULL;
     int rv = 0;
     int ret = 0;
     int sock_err = 0;
@@ -540,27 +541,23 @@ void mqtt_finish_connect(UNUSED int fd, void* priv) {
     SAH_TRACEZ_INFO(ME, "Called %s for client %s", __func__,
                     amxd_object_get_name(con->client_inst, AMXD_OBJECT_NAMED));
 
-    object = (amxd_object_t*) con->client_inst;
-
-    rv = getsockopt(con->mqtt_fd, SOL_SOCKET, SO_ERROR, (void*) (&sock_err), &sock_err_len);
-    when_failed_trace(rv, exit, ERROR, "getsockopt failed: %s", strerror(rv));
-    when_failed_trace(sock_err, exit, ERROR, "getsockopt failed: %s", strerror(sock_err));
+    rv = getsockopt(con->mqtt_fd, SOL_SOCKET, SO_ERROR, &sock_err, &sock_err_len);
+    when_true_trace(rv < 0, exit, ERROR, "getsockopt failed: %s", strerror(errno));
+    when_true_trace(sock_err != 0, exit, ERROR, "Socket error: %s", strerror(sock_err));
 
     ret = mosquitto_send_connect(mosq);
-    when_failed_trace(ret, exit, ERROR, "mosquitto_send_connect failed: %d", ret);
+    when_true_trace(ret != MOSQ_ERR_SUCCESS, exit, ERROR, "mosquitto_send_connect failed: %d", ret);
+
     SAH_TRACEZ_INFO(ME, "Send connect done for client %s",
                     amxd_object_get_name(con->client_inst, AMXD_OBJECT_NAMED));
 
     mqtt_setup_loop_misc(con);
 
 exit:
-    if((rv != 0) || (sock_err != 0)) {
-        if(rv < 0) {
-            con->lib_data = NULL;
-            mqtt_delete(&con);
-        } else {
-            mqtt_disconnect(con, 0);
-        }
+    if((rv < 0) || (sock_err != 0)) {
+        object = (amxd_object_t*) con->client_inst;
+        client = (mqtt_client_t*) object->priv;
+        mqtt_delete(&client->con);
         mqtt_client_update_status(object, "Error");
     }
     return;
@@ -634,28 +631,31 @@ exit:
 
 void mqtt_delete(mqtt_con_t** con) {
     struct mosquitto* mosq = NULL;
+    when_null(con, exit);
+    when_null(*con, exit);
 
-    if((con != NULL) && (*con != NULL)) {
-        if((*con)->lib_data != NULL) {
-            mosq = (struct mosquitto*) (*con)->lib_data;
-            mosquitto_user_data_set(mosq, NULL);
-            mosquitto_destroy(mosq);
-        }
-        amxp_timer_delete(&(*con)->misc_timer);
-        (*con)->misc_timer = NULL;
+    mqtt_ctrl_lock();
 
-        mqtt_ctrl_lock();
-        amxc_llist_clean(&(*con)->items, mqtt_free_pending);
-        amxc_llist_clean(&(*con)->subs, mqtt_sub_it_delete);
-        (*con)->client_inst = NULL;
+    if((*con)->lib_data != NULL) {
+        mosq = (struct mosquitto*) (*con)->lib_data;
         (*con)->lib_data = NULL;
-        mqtt_ctrl_unlock();
-
-        amxo_connection_remove(mqtt_get_parser(), (*con)->mqtt_fd);
-
-        free(*con);
-        *con = NULL;
+        mosquitto_user_data_set(mosq, NULL);
+        mosquitto_destroy(mosq);
     }
+
+    amxc_llist_clean(&(*con)->items, mqtt_free_pending);
+    amxc_llist_clean(&(*con)->subs, mqtt_sub_it_delete);
+
+    (*con)->client_inst = NULL;
+
+    amxo_connection_remove(mqtt_get_parser(), (*con)->mqtt_fd);
+
+    free(*con);
+    *con = NULL;
+
+    mqtt_ctrl_unlock();
+exit:
+    return;
 }
 
 int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
@@ -810,6 +810,12 @@ int mqtt_disconnect(mqtt_con_t* con, int reason) {
     int ret = -1;
     when_null(con, exit);
     if(con->lib_data == NULL) {
+        // Clean up references before deleting
+        amxd_object_t* object = (amxd_object_t*) con->client_inst;
+        if(object != NULL) {
+            mqtt_client_t* client = (mqtt_client_t*) object->priv;
+            client->con = NULL;
+        }
         mqtt_delete(&con);
         goto exit;
     }

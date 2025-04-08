@@ -75,7 +75,7 @@ int __wrap_getsockopt(int sockfd,
     when_null(optlen, leave);
     error_code = (int*) optval;
     *error_code = 0;
-    return 0;
+    return mock();
 leave:
     return -1;
 }

@@ -138,6 +138,7 @@ amxd_status_t _mqtt_instance_cleanup(amxd_object_t* object,
         mqtt_imtp_connections_clean(client);
 
         amxp_timer_delete(&client->con_retry_timer);
+        client->con_retry_timer = NULL;
         mqtt_dns_clean(&client->dns_query, true);
         free(client);
         object->priv = NULL;

@@ -222,9 +222,7 @@ static void mqtt_client_connected(mqtt_con_t* con,
     client = (mqtt_client_t*) object->priv;
     // Client connected: retry counter reset on 0 and delete retry timer if any
     client->nbr_con_retries = 0;
-    if(client->con_retry_timer) {
-        amxp_timer_delete(&client->con_retry_timer);
-    }
+    amxp_timer_delete(&client->con_retry_timer);
     client->con_retry_timer = NULL;
     // If client is connected as result of ForceReconnect, return result
     if(client->reconnect_busy) {

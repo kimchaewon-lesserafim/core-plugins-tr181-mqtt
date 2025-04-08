@@ -72,6 +72,7 @@ void test_client_connect_with_user_properties(void** state);
 void test_client_tls_connection(void** state);
 void test_client_tls_connection_insecure(void** state);
 void test_client_tls_connection_invalid(void** state);
+void test_client_connect_socket_error(void** state);
 void test_client_connect_async(void** state);
 void test_client_auto_reconnect_on_change(void** state);
 

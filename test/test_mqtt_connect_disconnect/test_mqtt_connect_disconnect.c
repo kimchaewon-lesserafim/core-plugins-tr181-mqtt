@@ -873,6 +873,69 @@ void test_client_tls_connection_invalid(UNUSED void** state) {
     amxc_var_clean(&ret);
 }
 
+void test_client_connect_socket_error(UNUSED void** state) {
+    amxc_var_t args;
+    amxc_var_t ret;
+    amxc_var_t* params = NULL;
+    amxd_object_t* client = amxd_dm_findf(mock_get_dm(), "MQTT.Client");
+    amxc_string_t client_path;
+    mqtt_client_t* cl = NULL;
+    const char* name = "MQTT-Test-error";
+
+    amxc_string_init(&client_path, 0);
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &args, "parameters", NULL);
+    amxc_var_add_key(bool, params, "Enable", true);
+    amxc_var_add_key(cstring_t, params, "BrokerAddress", "broker.hivemq.com");
+    amxc_var_add_key(cstring_t, params, "ClientID", name);
+    amxc_var_add_key(cstring_t, params, "Name", name);
+    amxc_var_add_key(cstring_t, params, "ProtocolVersion", "5.0");
+    assert_int_equal(amxd_object_invoke_function(client, "_add", &args, &ret), 0);
+
+    amxc_var_dump(&ret, STDOUT_FILENO);
+    amxc_string_setf(&client_path, "MQTT.Client.%d.", GET_UINT32(&ret, "index"));
+    client = amxd_dm_findf(mock_get_dm(), "%s", amxc_string_get(&client_path, 0));
+    assert_non_null(client);
+    assert_null(client->priv); // events not yet handled
+
+    expect_any(__wrap_mosquitto_new, id);
+    expect_any(__wrap_mosquitto_new, clean_session);
+    expect_any(__wrap_mosquitto_new, obj);
+    will_return(__wrap_mosquitto_new, true);
+
+    expect_any(__wrap_mosquitto_int_option, mosq);
+    expect_value(__wrap_mosquitto_int_option, option, MOSQ_OPT_PROTOCOL_VERSION);
+    expect_value(__wrap_mosquitto_int_option, value, MQTT_PROTOCOL_V5);
+
+    will_return(__wrap_ares_gethostbyname, 0);
+    expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
+    expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
+    expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
+    expect_value(__wrap_mosquitto_connect_bind_async_v5, keepalive, 60);
+    expect_any(__wrap_mosquitto_connect_bind_async_v5, bind_address);
+    expect_any(__wrap_mosquitto_connect_bind_async_v5, properties);
+    will_return(__wrap_mosquitto_connect_bind_async_v5, MOSQ_ERR_CONN_INPROGRESS);
+    will_return(__wrap_getsockopt, -1);
+    expect_any(__wrap_mosquitto_destroy, mosq);
+
+    handle_events();
+
+    cl = (mqtt_client_t*) client->priv;
+    mqtt_finish_connect(-1, cl->con);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxd_object_invoke_function(client, "_get", &args, &ret), 0);
+    amxc_var_dump(&ret, STDOUT_FILENO);
+    params = GET_ARG(&ret, amxc_string_get(&client_path, 0));
+    assert_string_equal(GET_CHAR(params, "Status"), "Error");
+    amxc_string_clean(&client_path);
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+}
+
 void test_client_connect_async(UNUSED void** state) {
     amxc_var_t args;
     amxc_var_t ret;
@@ -921,6 +984,7 @@ void test_client_connect_async(UNUSED void** state) {
     expect_any(__wrap_mosquitto_connect_bind_async_v5, bind_address);
     expect_any(__wrap_mosquitto_connect_bind_async_v5, properties);
     will_return(__wrap_mosquitto_connect_bind_async_v5, MOSQ_ERR_CONN_INPROGRESS);
+    will_return(__wrap_getsockopt, 0);
 
     handle_events();
 

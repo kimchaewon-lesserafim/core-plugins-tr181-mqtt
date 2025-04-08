@@ -75,6 +75,7 @@ int main(void) {
         cmocka_unit_test(test_client_tls_connection),
         cmocka_unit_test(test_client_tls_connection_insecure),
         cmocka_unit_test(test_client_tls_connection_invalid),
+        cmocka_unit_test(test_client_connect_socket_error),
         cmocka_unit_test(test_client_connect_async),
         cmocka_unit_test(test_client_auto_reconnect_on_change),
     };
