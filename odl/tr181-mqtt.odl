@@ -33,6 +33,7 @@ import "mod-dmext.so";
 
 #include "${name}_extra.odl";
 include "${name}_definition.odl";
+#include "${name}_caps.odl";
 include "${name}-storage-odl.odl";
 
 %define {
