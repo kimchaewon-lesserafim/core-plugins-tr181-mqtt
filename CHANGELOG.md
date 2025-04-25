@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.8.0 - 2025-04-25(15:31:01 +0000)
+
+### Other
+
+- [AppAmor][tr181-mqtt] AppAmor profile should be created for tr181-mqtt
+
 ## Release v3.7.1 - 2025-04-08(11:44:03 +0000)
 
 ### Other
