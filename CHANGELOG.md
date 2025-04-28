@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.8.1 - 2025-04-28(09:32:25 +0000)
+
+### Other
+
+- - [MQTT] Socket dir must be created before socket
+
 ## Release v3.8.0 - 2025-04-25(15:31:01 +0000)
 
 ### Other

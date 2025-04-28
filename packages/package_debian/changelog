@@ -1,3 +1,9 @@
+tr181-mqtt (3.8.1) unstable; urgency=medium
+
+  * - [MQTT] Socket dir must be created before socket
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 28 Apr 2025 09:32:26 +0000
+
 tr181-mqtt (3.8.0) unstable; urgency=medium
 
   * [AppAmor][tr181-mqtt] AppAmor profile should be created for tr181-mqtt
