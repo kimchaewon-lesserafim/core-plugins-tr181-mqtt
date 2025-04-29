@@ -484,7 +484,7 @@ static void mqtt_handle_loop_misc(UNUSED amxp_timer_t* timer, void* priv) {
     when_null(mosq, exit);
 
     // mosquitto send connect (needed because TLS handshaking is not yet finished on first write attempt)
-    mosquitto_loop_write(mosq, 20);
+    mosquitto_loop_write(mosq, 1);
 
     // mosquitto client ping
     mosquitto_loop_misc(mosq);
@@ -542,7 +542,7 @@ void mqtt_finish_connect(UNUSED int fd, void* priv) {
                     amxd_object_get_name(con->client_inst, AMXD_OBJECT_NAMED));
 
     rv = getsockopt(con->mqtt_fd, SOL_SOCKET, SO_ERROR, &sock_err, &sock_err_len);
-    when_true_trace(rv < 0, exit, ERROR, "getsockopt failed: %s", strerror(errno));
+    when_true_trace(rv != 0, exit, ERROR, "getsockopt failed: %s", strerror(errno));
     when_true_trace(sock_err != 0, exit, ERROR, "Socket error: %s", strerror(sock_err));
 
     ret = mosquitto_send_connect(mosq);
@@ -551,14 +551,24 @@ void mqtt_finish_connect(UNUSED int fd, void* priv) {
     SAH_TRACEZ_INFO(ME, "Send connect done for client %s",
                     amxd_object_get_name(con->client_inst, AMXD_OBJECT_NAMED));
 
-    mqtt_setup_loop_misc(con);
-
 exit:
-    if((rv < 0) || (sock_err != 0)) {
+    if((rv != 0) || (sock_err != 0)) {
+        SAH_TRACEZ_ERROR(ME, "mqtt_delete called for client %s",
+                         amxd_object_get_name(con->client_inst, AMXD_OBJECT_NAMED));
         object = (amxd_object_t*) con->client_inst;
         client = (mqtt_client_t*) object->priv;
         mqtt_delete(&client->con);
         mqtt_client_update_status(object, "Error");
+    } else if(ret != 0) {
+        object = (amxd_object_t*) con->client_inst;
+        SAH_TRACEZ_ERROR(ME, "mqtt_disconnect called for client %s",
+                         amxd_object_get_name(con->client_inst, AMXD_OBJECT_NAMED));
+        mqtt_disconnect(con, 0);
+        mqtt_client_update_status(object, "Error");
+    } else {
+        mqtt_setup_loop_misc(con);
+        // CONNECT is sent, but there is no guarantee the broker will respond, so start retry mechanism
+        mqtt_client_reconnect_update_cb(object);
     }
     return;
 }

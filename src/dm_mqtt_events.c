@@ -275,7 +275,11 @@ static void mqtt_client_disconnected(mqtt_con_t* con,
         }
         if(clean_session) {
             client->con = NULL;
+            amxp_timer_delete(&con->misc_timer);
+            con->misc_timer = NULL;
             mqtt_delete(&con);
+        } else {
+            amxp_timer_stop(con->misc_timer);
         }
         mqtt_client_for_all(object,
                             "Subscription.[Status == 'Subscribed'].",

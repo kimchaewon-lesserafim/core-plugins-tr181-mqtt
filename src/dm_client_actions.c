@@ -133,6 +133,8 @@ amxd_status_t _mqtt_instance_cleanup(amxd_object_t* object,
         mqtt_client_interface_clean(object);
 
         if(con != NULL) {
+            amxp_timer_delete(&client->con->misc_timer);
+            client->con->misc_timer = NULL;
             mqtt_delete(&client->con);
         }
         mqtt_imtp_connections_clean(client);
