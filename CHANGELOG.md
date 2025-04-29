@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.8.2 - 2025-04-29(13:43:08 +0000)
+
+### Other
+
+- [tr181-mqtt] Fix crash after mqtt_handle_loop_misc
+
 ## Release v3.8.1 - 2025-04-28(09:32:25 +0000)
 
 ### Other

@@ -1,3 +1,9 @@
+tr181-mqtt (3.8.2) unstable; urgency=medium
+
+  * [tr181-mqtt] Fix crash after mqtt_handle_loop_misc
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 29 Apr 2025 13:43:08 +0000
+
 tr181-mqtt (3.8.1) unstable; urgency=medium
 
   * - [MQTT] Socket dir must be created before socket
