@@ -65,6 +65,7 @@
 #include "dm_mqtt.h"
 #include "mqtt_interface.h"
 #include "mqtt_imtp.h"
+#include "mqtt_utils.h"
 
 void mqtt_reconnect_cb(UNUSED const char* const sig_name,
                        UNUSED const amxc_var_t* const data,
@@ -152,7 +153,7 @@ amxd_status_t _Client_CreateListenSocket(amxd_object_t* object,
         imtp->topics = amxc_var_dyncast(cstring_t, topics);
         SAH_TRACEZ_INFO(ME, "Service connected to uri=%s is only interested in topics=%s", uri, imtp->topics);
     }
-
+    mqtt_create_socket_dir(uri);
     retval = imtp_connection_listen(&imtp->listen_con, uri, NULL);
     when_failed(retval, exit);
 
