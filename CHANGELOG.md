@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.8.3 - 2025-05-09(09:13:17 +0000)
+
+### Other
+
+- [MQTT] No event received after 15 seconds was observed in the test_broker_connect_retry test on the mainline.
+
 ## Release v3.8.2 - 2025-04-29(13:43:08 +0000)
 
 ### Other
