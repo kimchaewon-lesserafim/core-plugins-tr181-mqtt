@@ -1,3 +1,9 @@
+tr181-mqtt (3.8.4) unstable; urgency=medium
+
+  * [MQTT] No event received after 15 seconds was observed in the test_broker_connect_retry test on the mainline.
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 20 May 2025 06:18:46 +0000
+
 tr181-mqtt (3.8.3) unstable; urgency=medium
 
   * [MQTT] No event received after 15 seconds was observed in the test_broker_connect_retry test on the mainline.
