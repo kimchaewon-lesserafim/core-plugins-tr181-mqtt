@@ -272,7 +272,6 @@ void mqtt_client_disconnect(amxd_object_t* object) {
     client = (mqtt_client_t*) object->priv;
 
     if((client == NULL) || (client->con == NULL)) {
-        mqtt_client_update_status(object, "Error");
         goto exit;
     }
 
@@ -284,7 +283,7 @@ void mqtt_client_disconnect(amxd_object_t* object) {
         }
     }
 
-    mqtt_client_update_status(object, "Disabled");
 exit:
+    mqtt_client_update_status(object, "Disabled");
     return;
 }
