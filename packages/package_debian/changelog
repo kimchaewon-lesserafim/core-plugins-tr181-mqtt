@@ -1,3 +1,9 @@
+tr181-mqtt (3.8.5) unstable; urgency=medium
+
+  * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 23 May 2025 15:26:39 +0000
+
 tr181-mqtt (3.8.4) unstable; urgency=medium
 
   * [MQTT] No event received after 15 seconds was observed in the test_broker_connect_retry test on the mainline.
