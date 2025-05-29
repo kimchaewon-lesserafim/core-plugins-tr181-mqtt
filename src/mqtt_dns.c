@@ -267,7 +267,7 @@ int mqtt_dns_resolve(amxd_object_t* object) {
 int mqtt_dns_lib_init(void) {
     int retval = ares_library_init(ARES_LIB_INIT_ALL);
     if(retval != ARES_SUCCESS) {
-        SAH_TRACEZ_ERROR(ME, "Failed to initialize c-ares library: %s\n", ares_strerror(retval));
+        SAH_TRACEZ_ERROR(ME, "Failed to initialize c-ares library: %s", ares_strerror(retval));
     }
 
     return retval;

@@ -143,7 +143,7 @@ static void mqtt_user_prop_subscriptions(mqtt_con_t* con,
     if(type_id == AMXC_VAR_ID_LIST) {
         amxc_var_for_each(prop, topics) {
             topic = amxc_var_dyncast(cstring_t, prop);
-            SAH_TRACEZ_INFO(ME, "Creating user-propery subscription for topic %s\n", topic);
+            SAH_TRACEZ_INFO(ME, "Creating user-propery subscription for topic %s", topic);
             mqtt_sub_create(con, topic);
         }
     } else if(type_id == AMXC_VAR_ID_CSTRING) {
