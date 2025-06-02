@@ -214,7 +214,7 @@ int PRIVATE mqtt_connect(mqtt_con_t* con,
                          const char* proto_version,
                          uint32_t tcp_send_mem,
                          amxc_var_t* user_props);
-int PRIVATE mqtt_disconnect(mqtt_con_t* con, int reason);
+int PRIVATE mqtt_disconnect(mqtt_con_t** con, int reason);
 int PRIVATE mqtt_subscribe(mqtt_con_t* con,
                            int* message_id,
                            const char* subscribe_pattern,

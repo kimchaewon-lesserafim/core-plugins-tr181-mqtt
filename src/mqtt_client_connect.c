@@ -275,15 +275,16 @@ void mqtt_client_disconnect(amxd_object_t* object) {
         goto exit;
     }
 
-    if(mqtt_disconnect(client->con, 0) == 0) {
-        SAH_TRACEZ_INFO(ME, "Client disconnected");
-        if(client->con->misc_timer != NULL) {
-            amxp_timer_delete(&client->con->misc_timer);
-            client->con->misc_timer = NULL;
-        }
+    if(client->con->misc_timer != NULL) {
+        amxp_timer_delete(&client->con->misc_timer);
+        client->con->misc_timer = NULL;
     }
+
+    mqtt_disconnect(&client->con, 0);
+    SAH_TRACEZ_INFO(ME, "Client disconnected");
 
 exit:
     mqtt_client_update_status(object, "Disabled");
     return;
 }
+
