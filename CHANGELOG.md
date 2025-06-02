@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.8.6 - 2025-06-02(11:48:08 +0000)
+
+### Other
+
+- [tr181-mqtt] validate mqtt_fd after mosquitto_socket()
+
 ## Release v3.8.5 - 2025-05-23(15:26:39 +0000)
 
 ### Other

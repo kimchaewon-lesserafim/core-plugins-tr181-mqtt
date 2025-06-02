@@ -1,3 +1,9 @@
+tr181-mqtt (3.8.6) unstable; urgency=medium
+
+  * [tr181-mqtt] validate mqtt_fd after mosquitto_socket()
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 02 Jun 2025 11:48:08 +0000
+
 tr181-mqtt (3.8.5) unstable; urgency=medium
 
   * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
