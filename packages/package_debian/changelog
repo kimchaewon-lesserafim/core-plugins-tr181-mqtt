@@ -1,3 +1,9 @@
+tr181-mqtt (3.8.7) unstable; urgency=medium
+
+  * [syslog] Problematic Log Entry for Parsing
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 04 Jun 2025 11:43:55 +0000
+
 tr181-mqtt (3.8.6) unstable; urgency=medium
 
   * [tr181-mqtt] validate mqtt_fd after mosquitto_socket()

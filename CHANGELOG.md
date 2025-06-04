@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.8.7 - 2025-06-04(11:43:55 +0000)
+
+### Other
+
+- [syslog] Problematic Log Entry for Parsing
+
 ## Release v3.8.6 - 2025-06-02(11:48:08 +0000)
 
 ### Other
