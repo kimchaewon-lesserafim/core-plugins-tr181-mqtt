@@ -81,7 +81,7 @@ int __wrap_mosquitto_property_add_string_pair(mosquitto_property** proplist, int
 int __wrap_mosquitto_property_add_string(mosquitto_property** proplist, int identifier, const char* value);
 int __wrap_mosquitto_loop_read(struct mosquitto* mosq, int max_packets);
 int __wrap_mosquitto_socket(struct mosquitto* mosq);
-int __wrap_mosquitto_connect_bind_async_v5(struct mosquitto* mosq, const char* host, int port, int keepalive, const char* bind_address, const mosquitto_property* properties);
+int __wrap_mosquitto_connect_bind_v5(struct mosquitto* mosq, const char* host, int port, int keepalive, const char* bind_address, const mosquitto_property* properties);
 void __wrap_mosquitto_property_free_all(mosquitto_property** properties);
 int __wrap_mosquitto_disconnect_v5(struct mosquitto* mosq, int reason_code, const mosquitto_property* properties);
 int __wrap_mosquitto_subscribe_v5(struct mosquitto* mosq, int* mid, const char* sub, int qos, int options, const mosquitto_property* properties);

@@ -204,7 +204,6 @@ void PRIVATE mqtt_delete(mqtt_con_t** con);
 
 void mqtt_client_interface_clean(amxd_object_t* object);
 int PRIVATE mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params);
-void PRIVATE mqtt_finish_connect(int fd, void* priv);
 int PRIVATE mqtt_connect(mqtt_con_t* con,
                          const char* host,
                          int port,

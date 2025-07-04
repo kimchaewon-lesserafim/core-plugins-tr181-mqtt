@@ -25,7 +25,7 @@ MOCK_WRAP = mosquitto_lib_init \
 			mosquitto_property_add_string \
 			mosquitto_loop_read \
 			mosquitto_socket \
-			mosquitto_connect_bind_async_v5 \
+			mosquitto_connect_bind_v5 \
 			mosquitto_property_free_all \
 			mosquitto_disconnect_v5 \
 			mosquitto_subscribe_v5 \

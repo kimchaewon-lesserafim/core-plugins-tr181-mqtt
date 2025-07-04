@@ -265,12 +265,12 @@ static void mosquitto_mock_add_string_prop(mosquitto_property** prop, int id, co
     property_add(prop, p);
 }
 
-int __wrap_mosquitto_connect_bind_async_v5(struct mosquitto* mosq,
-                                           const char* host,
-                                           int port,
-                                           int keepalive,
-                                           const char* bind_address,
-                                           const mosquitto_property* properties) {
+int __wrap_mosquitto_connect_bind_v5(struct mosquitto* mosq,
+                                     const char* host,
+                                     int port,
+                                     int keepalive,
+                                     const char* bind_address,
+                                     const mosquitto_property* properties) {
     check_expected(mosq);
     check_expected(host);
     check_expected(port);
