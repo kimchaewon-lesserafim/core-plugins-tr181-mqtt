@@ -1,3 +1,9 @@
+tr181-mqtt (3.9.0) unstable; urgency=medium
+
+  * - [tr181-mqtt] Random crashes during connect
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 08 Jul 2025 09:14:12 +0000
+
 tr181-mqtt (3.8.7) unstable; urgency=medium
 
   * [syslog] Problematic Log Entry for Parsing
