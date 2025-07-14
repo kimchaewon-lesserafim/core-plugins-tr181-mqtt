@@ -196,13 +196,13 @@ void test_dns_resolution_can_fail(UNUSED void** state) {
 
     // wait for retry mechanism to pop in and let DNS resolving succeed
     will_return(__wrap_ares_gethostbyname, 0);
-    expect_any(__wrap_mosquitto_connect_bind_v5, mosq);
-    expect_string(__wrap_mosquitto_connect_bind_v5, host, "broker.hivemq.com");
-    expect_value(__wrap_mosquitto_connect_bind_v5, port, 1883);
-    expect_value(__wrap_mosquitto_connect_bind_v5, keepalive, 60);
-    expect_any(__wrap_mosquitto_connect_bind_v5, bind_address);
-    expect_any(__wrap_mosquitto_connect_bind_v5, properties);
-    will_return(__wrap_mosquitto_connect_bind_v5, 0);
+    expect_any(__wrap_mosquitto_connect_bind_async_v5, mosq);
+    expect_string(__wrap_mosquitto_connect_bind_async_v5, host, "broker.hivemq.com");
+    expect_value(__wrap_mosquitto_connect_bind_async_v5, port, 1883);
+    expect_value(__wrap_mosquitto_connect_bind_async_v5, keepalive, 60);
+    expect_any(__wrap_mosquitto_connect_bind_async_v5, bind_address);
+    expect_any(__wrap_mosquitto_connect_bind_async_v5, properties);
+    will_return(__wrap_mosquitto_connect_bind_async_v5, 0);
 
     handle_events();
     read_sigalrm();

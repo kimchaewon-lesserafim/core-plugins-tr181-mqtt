@@ -526,6 +526,66 @@ exit:
     return connected;
 }
 
+void mqtt_finish_connect(UNUSED int fd, void* priv) {
+    mqtt_con_t* con = (mqtt_con_t*) priv;
+    struct mosquitto* mosq = NULL;
+    amxd_object_t* object = NULL;
+    mqtt_client_t* client = NULL;
+    int rv = 0;
+    int ret = 0;
+    int sock_err = 0;
+    socklen_t sock_err_len = sizeof(sock_err);
+    when_null(con, exit);
+    when_null(con->lib_data, exit);
+    when_null(con->client_inst, exit);
+    object = (amxd_object_t*) con->client_inst;
+    mosq = con->lib_data;
+    SAH_TRACEZ_INFO(ME, "Called %s for client %s", __func__,
+                    amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
+    rv = getsockopt(con->mqtt_fd, SOL_SOCKET, SO_ERROR, &sock_err, &sock_err_len);
+    when_true_trace(rv != 0, exit, ERROR, "getsockopt failed: %s", strerror(errno));
+    when_true_trace(sock_err != 0, exit, ERROR, "Socket error: %s", strerror(sock_err));
+
+    ret = mosquitto_send_connect(mosq);
+    when_true_trace(ret != MOSQ_ERR_SUCCESS, exit, ERROR, "mosquitto_send_connect failed: %d", ret);
+
+    SAH_TRACEZ_INFO(ME, "Send connect done for client %s",
+                    amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
+exit:
+    if((!con) || (!con->client_inst)) {
+        SAH_TRACEZ_ERROR(ME, "mqtt_finish_connect failed with con/con->client_inst=NULL");
+        return;
+    }
+    if((rv != 0) || (sock_err != 0)) {
+        client = (mqtt_client_t*) object->priv;
+        if(!client) {
+            SAH_TRACEZ_ERROR(ME, "mqtt_finish_connect failed with client=NULL");
+            return;
+        }
+        SAH_TRACEZ_ERROR(ME, "mqtt_delete called for client %s",
+                         amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+        mqtt_delete(&client->con);
+        mqtt_client_update_status(object, "Error");
+    } else if(ret != 0) {
+        client = (mqtt_client_t*) object->priv;
+        if(!client) {
+            SAH_TRACEZ_ERROR(ME, "mqtt_finish_connect failed with client=NULL");
+            return;
+        }
+        SAH_TRACEZ_ERROR(ME, "mqtt_disconnect called for client %s",
+                         amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+        mqtt_disconnect(&client->con, 0);
+        mqtt_client_update_status(object, "Error");
+    } else {
+        mqtt_setup_loop_misc(con);
+        // CONNECT is sent, but there is no guarantee the broker will respond, so start retry mechanism
+        mqtt_client_reconnect_update_cb(object);
+    }
+    return;
+}
+
 void mqtt_init_lib(void) {
     mosquitto_lib_init();
     mqtt_ctrl_init();
@@ -711,13 +771,10 @@ int mqtt_connect(mqtt_con_t* con,
     int rv = 0;
     const amxc_htable_t* hprops = amxc_var_constcast(amxc_htable_t, user_props);
     struct mosquitto* mosq = NULL;
-    amxd_object_t* object = NULL;
 
     when_null(con, exit);
     when_null(con->lib_data, exit);
-    when_null(con->client_inst, exit);
 
-    object = (amxd_object_t*) con->client_inst;
     mosq = (struct mosquitto*) con->lib_data;
     mosquitto_property* proplist = NULL;
 
@@ -739,7 +796,7 @@ int mqtt_connect(mqtt_con_t* con,
         }
     }
     SAH_TRACEZ_INFO(ME, "Connect to broker on %s:%d", host, port);
-    rv = mosquitto_connect_bind_v5(mosq, host, port, keepalive, NULL, proplist);
+    rv = mosquitto_connect_bind_async_v5(mosq, host, port, keepalive, NULL, proplist);
 
     con->mqtt_fd = mosquitto_socket(mosq);
     if(con->mqtt_fd < 1) {
@@ -758,12 +815,16 @@ int mqtt_connect(mqtt_con_t* con,
     }
 
     if(rv == 0) {
-        SAH_TRACEZ_INFO(ME, "mosquitto_connect_bind_v5 successfully done");
+        SAH_TRACEZ_INFO(ME, "mosquitto_connect_bind_async_v5 successfully done");
         amxo_connection_add(mqtt_get_parser(), con->mqtt_fd, mqtt_handle_message, NULL, AMXO_CUSTOM, con);
         mqtt_setup_loop_misc(con);
+    } else if(rv == MOSQ_ERR_CONN_INPROGRESS) {
+        SAH_TRACEZ_INFO(ME, "mosquitto_connect_bind_async_v5 in progress");
+        amxo_connection_add(mqtt_get_parser(), con->mqtt_fd, mqtt_handle_message, NULL, AMXO_CUSTOM, con);
+        amxo_connection_wait_write(mqtt_get_parser(), con->mqtt_fd, mqtt_finish_connect);
+        rv = 0;
     } else {
-        SAH_TRACEZ_ERROR(ME, "connect bind Error: %s for client %s", mosquitto_strerror(rv), amxd_object_get_name(object, AMXD_OBJECT_NAMED));
-        mqtt_client_update_status(object, "Error");
+        SAH_TRACEZ_ERROR(ME, "connect bind async Error: %s", mosquitto_strerror(rv));
         goto exit;
     }
 
