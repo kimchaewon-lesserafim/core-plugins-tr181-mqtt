@@ -1,3 +1,9 @@
+tr181-mqtt (3.9.2) unstable; urgency=medium
+
+  * [USP] MQTT Config lost on more than 80k during Upgrade to 15.10.24
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 17 Jul 2025 13:52:23 +0000
+
 tr181-mqtt (3.9.1) unstable; urgency=medium
 
   * [tr181-mqtt] Random crashes during connect

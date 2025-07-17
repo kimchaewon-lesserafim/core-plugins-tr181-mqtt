@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.9.2 - 2025-07-17(13:52:23 +0000)
+
+### Other
+
+- [USP] MQTT Config lost on more than 80k during Upgrade to 15.10.24
+
 ## Release v3.9.1 - 2025-07-14(16:10:01 +0000)
 
 ### Other
