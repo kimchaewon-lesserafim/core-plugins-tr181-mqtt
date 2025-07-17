@@ -585,8 +585,12 @@ exit:
     }
     return;
 }
+static void mqtt_signal_setup(void) {
+    signal(SIGPIPE, SIG_IGN);
+}
 
 void mqtt_init_lib(void) {
+    mqtt_signal_setup();
     mosquitto_lib_init();
     mqtt_ctrl_init();
 
