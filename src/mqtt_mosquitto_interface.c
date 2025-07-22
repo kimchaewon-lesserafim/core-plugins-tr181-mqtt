@@ -60,14 +60,13 @@
 #include <pthread.h>
 
 #include <debug/sahtrace.h>
+#include <openssl/ssl.h>
 #include <mosquitto.h>
 #include <mqtt_protocol.h>
 
 #include "mqtt_interface.h"
 #include "dm_mqtt_utilities.h"
 #include "mqtt_client_connect.h"
-
-static const char* engine_id = NULL;
 
 static const char* mqtt_property_id_to_string(int id) {
     const char* rv = NULL;
@@ -553,14 +552,11 @@ exit:
 }
 
 void mqtt_init_lib(void) {
+    if (!OPENSSL_init_ssl(OPENSSL_INIT_LOAD_CONFIG, NULL)) {
+        SAH_TRACEZ_WARNING(ME, "Unable reading openssl config");
+    }
     mosquitto_lib_init();
     mqtt_ctrl_init();
-
-    engine_id = getenv("DEFAULT_SSL_ENGINE_ID");
-    if((engine_id == NULL) || (engine_id[0] == '\0')) {
-        SAH_TRACEZ_WARNING(ME, "Engine name fallback value is used, you should set environment variables");
-        engine_id = "ssle-client";
-    }
 }
 
 void mqtt_cleanup_lib(void) {
@@ -649,6 +645,7 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     const char* cafile = NULL;
     const char* certfile = NULL;
     const char* keyfile = NULL;
+    const char* ssleengineid = NULL;
     bool checkserverhostname = true;
     bool enablessleengine = false;
 
@@ -661,6 +658,7 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     keyfile = GET_CHAR(params, "PrivateKey");
     checkserverhostname = GET_BOOL(params, "CheckServerHostName");
     enablessleengine = GET_BOOL(params, "EnableSSLEEngine");
+    ssleengineid = GET_CHAR(params, "SSLEngineId");
 
     if((cafile != NULL) && !*cafile) {
         cafile = NULL;
@@ -684,6 +682,31 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
         SAH_TRACEZ_ERROR(ME, "tls insecure set: Error: %s", mosquitto_strerror(rv));
     }
 
+    if(enablessleengine) {
+        if((ssleengineid != NULL) && !*ssleengineid) {
+            ssleengineid = getenv("DEFAULT_SSL_ENGINE_ID");
+        }
+        if((ssleengineid == NULL) || (ssleengineid[0] == '\0')) {
+            SAH_TRACEZ_WARNING(ME, "Engine name fallback value is used");
+            ssleengineid = "ssle-client";
+        }
+
+        rv = mosquitto_string_option((struct mosquitto*) con->lib_data, MOSQ_OPT_TLS_ENGINE, ssleengineid);
+        if(rv != MOSQ_ERR_SUCCESS) {
+            SAH_TRACEZ_ERROR(ME, "Could not set SSL engine");
+            goto exit;
+        } else {
+            SAH_TRACEZ_ERROR(ME, "TLS Engine set successfully done");
+        }
+
+        rv = mosquitto_string_option((struct mosquitto*) con->lib_data, MOSQ_OPT_TLS_KEYFORM, "engine");
+        if(rv != MOSQ_ERR_SUCCESS) {
+            SAH_TRACEZ_ERROR(ME, "Could not set TLS keyform");
+        } else {
+            SAH_TRACEZ_ERROR(ME, "TLS Keyform set successfully done");
+        }
+    }
+
     rv = mosquitto_tls_set((struct mosquitto*) con->lib_data,
                            cafile,
                            NULL,
@@ -700,23 +723,6 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
         }
     } else {
         SAH_TRACEZ_INFO(ME, "tls parameters set successfully");
-    }
-
-    if(enablessleengine) {
-        rv = mosquitto_string_option((struct mosquitto*) con->lib_data, MOSQ_OPT_TLS_ENGINE, engine_id);
-        if(rv != MOSQ_ERR_SUCCESS) {
-            SAH_TRACEZ_ERROR(ME, "Could not set SSL engine");
-            goto exit;
-        } else {
-            SAH_TRACEZ_INFO(ME, "TLS Engine set successfully done");
-        }
-
-        rv = mosquitto_string_option((struct mosquitto*) con->lib_data, MOSQ_OPT_TLS_KEYFORM, "engine");
-        if(rv != MOSQ_ERR_SUCCESS) {
-            SAH_TRACEZ_ERROR(ME, "Could not set TLS keyform");
-        } else {
-            SAH_TRACEZ_INFO(ME, "TLS Keyform set successfully done");
-        }
     }
 exit:
     return rv;
