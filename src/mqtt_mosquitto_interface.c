@@ -68,6 +68,17 @@
 #include "dm_mqtt_utilities.h"
 #include "mqtt_client_connect.h"
 
+#include <amxp/amxp.h>
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_types.h>
+#include <amxd/amxd_object.h>
+#include <amxd/amxd_object_event.h>
+#include <amxd/amxd_transaction.h>
+#include <amxd/amxd_action.h>
+#include <amxd/amxd_path.h>
+#include <amxb/amxb.h>
+#include <amxc/amxc_string.h>
+
 static const char* mqtt_property_id_to_string(int id) {
     const char* rv = NULL;
     switch(id) {
@@ -552,7 +563,7 @@ exit:
 }
 
 void mqtt_init_lib(void) {
-    if (!OPENSSL_init_ssl(OPENSSL_INIT_LOAD_CONFIG, NULL)) {
+    if(!OPENSSL_init_ssl(OPENSSL_INIT_LOAD_CONFIG, NULL)) {
         SAH_TRACEZ_WARNING(ME, "Unable reading openssl config");
     }
     mosquitto_lib_init();
@@ -640,6 +651,34 @@ void mqtt_delete(mqtt_con_t** con) {
     }
 }
 
+static char* get_dm_value(const char* fullPath) {
+    amxd_path_t path;
+    amxc_var_t refValues;
+    char* result = NULL;
+
+    amxc_var_init(&refValues);
+    amxd_path_init(&path, fullPath);
+
+    int ret = amxb_get(amxb_be_who_has_ex(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), true), fullPath, 0, &refValues, 3);
+    if(ret == 0) {
+        amxc_var_t* refValue = amxc_var_get_first(&refValues);
+        if(refValue) {
+            amxc_var_t* refParam = amxc_var_get_first(refValue);
+            if(refParam) {
+                amxc_var_t* leaf = amxc_var_get_first(refParam);
+                cstring_t value = amxc_var_constcast(cstring_t, leaf);
+                if(value) {
+                    result = strdup(value);
+                }
+            }
+        }
+    }
+
+    amxc_var_clean(&refValues);
+    amxd_path_clean(&path);
+    return result;
+}
+
 int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     int rv = -1;
     const char* cafile = NULL;
@@ -648,6 +687,7 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     const char* ssleengineid = NULL;
     bool checkserverhostname = true;
     bool enablessleengine = false;
+    bool keymalloc = false;
 
     when_null(params, exit);
     when_null(con, exit);
@@ -671,9 +711,21 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     } else {
         SAH_TRACEZ_INFO(ME, "certfile not empty %s", certfile);
     }
+
     if((keyfile != NULL) && !*keyfile) {
         keyfile = NULL;
-    } else {
+    } else if(keyfile[0] != '/') {
+        char* dmvalue = get_dm_value(keyfile);
+        if(dmvalue) {
+            if(!*dmvalue) {
+                free(dmvalue);
+            } else {
+                keyfile = dmvalue;
+                keymalloc = true;
+            }
+        }
+    }
+    if(keyfile) {
         SAH_TRACEZ_INFO(ME, "keyfile not empty %s", keyfile);
     }
 
@@ -725,6 +777,9 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
         SAH_TRACEZ_INFO(ME, "tls parameters set successfully");
     }
 exit:
+    if(keymalloc) {
+        free(keyfile);
+    }
     return rv;
 }
 
