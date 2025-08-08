@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.9.3 - 2025-08-08(09:12:42 +0000)
+
+### Other
+
+- [tr181-mqtt] crash
+
 ## Release v3.9.2 - 2025-07-17(13:52:23 +0000)
 
 ### Other
