@@ -123,7 +123,7 @@ int test_mqtt_teardown(UNUSED void** state) {
     amxd_dm_t* dm = mock_get_dm();
 
     assert_int_equal(_mqtt_main(1, dm, &parser), 0);
-    expect_any_count(__wrap_mosquitto_destroy, mosq, 7);
+    expect_any_count(__wrap_mosquitto_destroy, mosq, 8);
 
     amxo_parser_clean(&parser);
     mock_cleanup_dm();
@@ -919,7 +919,6 @@ void test_client_connect_socket_error(UNUSED void** state) {
     expect_any(__wrap_mosquitto_connect_bind_async_v5, properties);
     will_return(__wrap_mosquitto_connect_bind_async_v5, MOSQ_ERR_CONN_INPROGRESS);
     will_return(__wrap_getsockopt, -1);
-    expect_any(__wrap_mosquitto_destroy, mosq);
 
     handle_events();
 

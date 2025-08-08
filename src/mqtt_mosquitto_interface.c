@@ -566,7 +566,7 @@ exit:
         }
         SAH_TRACEZ_ERROR(ME, "mqtt_delete called for client %s",
                          amxd_object_get_name(object, AMXD_OBJECT_NAMED));
-        mqtt_delete(&client->con);
+        client->needs_clean_start = true;
         mqtt_client_update_status(object, "Error");
     } else if(ret != 0) {
         client = (mqtt_client_t*) object->priv;
