@@ -665,8 +665,8 @@ static char* get_dm_value(const char* fullPath) {
         if(refValue) {
             amxc_var_t* refParam = amxc_var_get_first(refValue);
             if(refParam) {
-                amxc_var_t* leaf = amxc_var_get_first(refParam);
-                cstring_t value = amxc_var_constcast(cstring_t, leaf);
+                const amxc_var_t* leaf = amxc_var_get_first(refParam);
+                const cstring_t value = amxc_var_constcast(cstring_t, leaf);
                 if(value) {
                     result = strdup(value);
                 }
@@ -687,7 +687,7 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     const char* ssleengineid = NULL;
     bool checkserverhostname = true;
     bool enablessleengine = false;
-    bool keymalloc = false;
+    char* dmvalue = NULL;
 
     when_null(params, exit);
     when_null(con, exit);
@@ -715,13 +715,13 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     if((keyfile != NULL) && !*keyfile) {
         keyfile = NULL;
     } else if(keyfile[0] != '/') {
-        char* dmvalue = get_dm_value(keyfile);
+        dmvalue = get_dm_value(keyfile);
         if(dmvalue) {
             if(!*dmvalue) {
                 free(dmvalue);
+                dmvalue = NULL;
             } else {
                 keyfile = dmvalue;
-                keymalloc = true;
             }
         }
     }
@@ -777,8 +777,8 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
         SAH_TRACEZ_INFO(ME, "tls parameters set successfully");
     }
 exit:
-    if(keymalloc) {
-        free(keyfile);
+    if(dmvalue) {
+        free(dmvalue);
     }
     return rv;
 }

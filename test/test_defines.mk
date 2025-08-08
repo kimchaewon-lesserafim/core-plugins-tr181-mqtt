@@ -63,7 +63,8 @@ MOCK_WRAP = mosquitto_lib_init \
 			imtp_connection_get_con \
 			imtp_connection_delete \
 			imtp_connection_read_frame \
-			imtp_connection_write_frame
+			imtp_connection_write_frame \
+			OPENSSL_init_ssl
 
 
 WRAP_FUNC=-Wl,--wrap=
@@ -76,6 +77,6 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 
 LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
 		   $(shell pkg-config --libs cmocka) -lamxc -lamxj -lamxp -lamxd -lamxb -lamxo \
-		   -ldl -lpthread -limtp -lsahtrace -lm 
+		   -ldl -lpthread -limtp -lsahtrace -lm -lssl -lcrypto
 
 LDFLAGS += -g $(addprefix $(WRAP_FUNC),$(MOCK_WRAP))
