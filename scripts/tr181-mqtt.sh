@@ -11,38 +11,12 @@ PROG="/usr/bin/tr181-mqtt"
 datamodel_root="MQTT"
 PROG_OPTIONS=""
 
-check_if_already_started(){
-    if [ -s /var/run/tr181-mqtt.pid ] && [ -d "/proc/$(cat /var/run/tr181-mqtt.pid)/fdinfo" ]; then
-       echo "tr181-mqtt is already started"
-       exit 0
-    fi
-}
-
-#Guideline- uncomment this function and place the instructions
-#for functionality to execute before starting this service
-#End
-
-preservice_hook() {
-    logger -s "pre-service hook ${name}"
-    check_if_already_started
-}
-
-#Guideline- uncomment this function and place the instructions
-#for functionality to execute after stopping this service
-#End
-
-#postservice_hook() {
-#    logger -s "post-service hook ${name}"
-#}
-
 start_service() {
-    preservice_hook
     register_service ${name} ${PROG} ${PROG_OPTIONS}
 }
 
 stop_service() {
     deregister_service ${name}
-    #postservice_hook()
 }
 
 fail() {
