@@ -244,6 +244,13 @@
             }
 
             /**
+                SSL Engine Id
+             */
+            %persistent %protected string SSLEngineId {
+                userflags %upc;
+            }
+
+            /**
              * Retransmission strategy to resolve BrokerAddress, comma separated list, expressed in milliseconds.
              * Every value expresses the interval since the previous transmission.
              * When the last value of the RetransmissionStrategy is reached, the client will keep retrying with this value.

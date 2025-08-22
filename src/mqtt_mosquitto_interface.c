@@ -60,6 +60,7 @@
 #include <pthread.h>
 
 #include <debug/sahtrace.h>
+#include <openssl/ssl.h>
 #include <mosquitto.h>
 #include <mqtt_protocol.h>
 
@@ -67,7 +68,16 @@
 #include "dm_mqtt_utilities.h"
 #include "mqtt_client_connect.h"
 
-static const char* engine_id = NULL;
+#include <amxp/amxp.h>
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_types.h>
+#include <amxd/amxd_object.h>
+#include <amxd/amxd_object_event.h>
+#include <amxd/amxd_transaction.h>
+#include <amxd/amxd_action.h>
+#include <amxd/amxd_path.h>
+#include <amxb/amxb.h>
+#include <amxc/amxc_string.h>
 
 static const char* mqtt_property_id_to_string(int id) {
     const char* rv = NULL;
@@ -553,14 +563,11 @@ exit:
 }
 
 void mqtt_init_lib(void) {
+    if(!OPENSSL_init_ssl(OPENSSL_INIT_LOAD_CONFIG, NULL)) {
+        SAH_TRACEZ_WARNING(ME, "Unable reading openssl config");
+    }
     mosquitto_lib_init();
     mqtt_ctrl_init();
-
-    engine_id = getenv("DEFAULT_SSL_ENGINE_ID");
-    if((engine_id == NULL) || (engine_id[0] == '\0')) {
-        SAH_TRACEZ_WARNING(ME, "Engine name fallback value is used, you should set environment variables");
-        engine_id = "ssle-client";
-    }
 }
 
 void mqtt_cleanup_lib(void) {
@@ -644,13 +651,43 @@ void mqtt_delete(mqtt_con_t** con) {
     }
 }
 
+static char* get_dm_value(const char* fullPath) {
+    amxd_path_t path;
+    amxc_var_t refValues;
+    char* result = NULL;
+
+    amxc_var_init(&refValues);
+    amxd_path_init(&path, fullPath);
+
+    int ret = amxb_get(amxb_be_who_has_ex(amxd_path_get(&path, AMXD_OBJECT_TERMINATE), true), fullPath, 0, &refValues, 3);
+    if(ret == 0) {
+        amxc_var_t* refValue = amxc_var_get_first(&refValues);
+        if(refValue) {
+            amxc_var_t* refParam = amxc_var_get_first(refValue);
+            if(refParam) {
+                const amxc_var_t* leaf = amxc_var_get_first(refParam);
+                const cstring_t value = amxc_var_constcast(cstring_t, leaf);
+                if(value) {
+                    result = strdup(value);
+                }
+            }
+        }
+    }
+
+    amxc_var_clean(&refValues);
+    amxd_path_clean(&path);
+    return result;
+}
+
 int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     int rv = -1;
     const char* cafile = NULL;
     const char* certfile = NULL;
     const char* keyfile = NULL;
+    const char* ssleengineid = NULL;
     bool checkserverhostname = true;
     bool enablessleengine = false;
+    char* dmvalue = NULL;
 
     when_null(params, exit);
     when_null(con, exit);
@@ -661,6 +698,7 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     keyfile = GET_CHAR(params, "PrivateKey");
     checkserverhostname = GET_BOOL(params, "CheckServerHostName");
     enablessleengine = GET_BOOL(params, "EnableSSLEEngine");
+    ssleengineid = GET_CHAR(params, "SSLEngineId");
 
     if((cafile != NULL) && !*cafile) {
         cafile = NULL;
@@ -673,15 +711,52 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     } else {
         SAH_TRACEZ_INFO(ME, "certfile not empty %s", certfile);
     }
+
     if((keyfile != NULL) && !*keyfile) {
         keyfile = NULL;
-    } else {
+    } else if(keyfile[0] != '/') {
+        dmvalue = get_dm_value(keyfile);
+        if(dmvalue) {
+            if(!*dmvalue) {
+                free(dmvalue);
+                dmvalue = NULL;
+            } else {
+                keyfile = dmvalue;
+            }
+        }
+    }
+    if(keyfile) {
         SAH_TRACEZ_INFO(ME, "keyfile not empty %s", keyfile);
     }
 
     rv = mosquitto_tls_insecure_set((struct mosquitto*) con->lib_data, !checkserverhostname);
     if(rv != MOSQ_ERR_SUCCESS) {
         SAH_TRACEZ_ERROR(ME, "tls insecure set: Error: %s", mosquitto_strerror(rv));
+    }
+
+    if(enablessleengine) {
+        if((ssleengineid != NULL) && !*ssleengineid) {
+            ssleengineid = getenv("DEFAULT_SSL_ENGINE_ID");
+        }
+        if((ssleengineid == NULL) || (ssleengineid[0] == '\0')) {
+            SAH_TRACEZ_WARNING(ME, "Engine name fallback value is used");
+            ssleengineid = "ssle-client";
+        }
+
+        rv = mosquitto_string_option((struct mosquitto*) con->lib_data, MOSQ_OPT_TLS_ENGINE, ssleengineid);
+        if(rv != MOSQ_ERR_SUCCESS) {
+            SAH_TRACEZ_ERROR(ME, "Could not set SSL engine");
+            goto exit;
+        } else {
+            SAH_TRACEZ_ERROR(ME, "TLS Engine set successfully done");
+        }
+
+        rv = mosquitto_string_option((struct mosquitto*) con->lib_data, MOSQ_OPT_TLS_KEYFORM, "engine");
+        if(rv != MOSQ_ERR_SUCCESS) {
+            SAH_TRACEZ_ERROR(ME, "Could not set TLS keyform");
+        } else {
+            SAH_TRACEZ_ERROR(ME, "TLS Keyform set successfully done");
+        }
     }
 
     rv = mosquitto_tls_set((struct mosquitto*) con->lib_data,
@@ -701,24 +776,10 @@ int mqtt_tls_setup(mqtt_con_t* con, amxc_var_t* params) {
     } else {
         SAH_TRACEZ_INFO(ME, "tls parameters set successfully");
     }
-
-    if(enablessleengine) {
-        rv = mosquitto_string_option((struct mosquitto*) con->lib_data, MOSQ_OPT_TLS_ENGINE, engine_id);
-        if(rv != MOSQ_ERR_SUCCESS) {
-            SAH_TRACEZ_ERROR(ME, "Could not set SSL engine");
-            goto exit;
-        } else {
-            SAH_TRACEZ_INFO(ME, "TLS Engine set successfully done");
-        }
-
-        rv = mosquitto_string_option((struct mosquitto*) con->lib_data, MOSQ_OPT_TLS_KEYFORM, "engine");
-        if(rv != MOSQ_ERR_SUCCESS) {
-            SAH_TRACEZ_ERROR(ME, "Could not set TLS keyform");
-        } else {
-            SAH_TRACEZ_INFO(ME, "TLS Keyform set successfully done");
-        }
-    }
 exit:
+    if(dmvalue) {
+        free(dmvalue);
+    }
     return rv;
 }
 
